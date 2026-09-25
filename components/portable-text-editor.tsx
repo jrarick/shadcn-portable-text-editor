@@ -1,0 +1,470 @@
+"use client";
+
+import {
+  defineDecorator,
+  defineSchema,
+  defineTextBlock,
+  EditorProvider,
+  PortableTextEditable,
+  useEditor,
+  useEditorSelector,
+  type PortableTextBlock,
+  type PortableTextEditableProps,
+  type PortableTextTextBlock,
+  type TextBlockRenderProps,
+} from "@portabletext/editor";
+import { EventListenerPlugin, NodePlugin } from "@portabletext/editor/plugins";
+import {
+  getActiveListItem,
+  getSelectedTextBlocks,
+} from "@portabletext/editor/selectors";
+import {
+  useDecoratorButton,
+  useListButton,
+  useStyleSelector,
+  useToolbarSchema,
+} from "@portabletext/toolbar";
+import {
+  ListIndexProvider,
+  useListIndex,
+} from "@portabletext/plugin-list-index";
+import { useCallback, useMemo, type ReactNode } from "react";
+
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
+
+export type PortableTextValue = PortableTextBlock[];
+export type PortableTextStyle = "normal" | "h1" | "h2";
+export type PortableTextMark = "strong" | "em" | "underline";
+export type PortableTextList = "bullet" | "number";
+export type PortableTextAlignment = "left" | "center" | "right" | "justify";
+
+const emptyValue: PortableTextValue = [];
+
+const schemaDefinition = defineSchema({
+  block: { fields: [{ name: "textAlign", type: "string" }] },
+  decorators: [{ name: "strong" }, { name: "em" }, { name: "underline" }],
+  styles: [{ name: "normal" }, { name: "h1" }, { name: "h2" }],
+  lists: [{ name: "bullet" }, { name: "number" }],
+  annotations: [],
+  inlineObjects: [],
+  blockObjects: [],
+});
+
+function getBlockAlignment(node: PortableTextTextBlock): PortableTextAlignment {
+  const alignment = (node as PortableTextTextBlock & { textAlign?: string })
+    .textAlign;
+
+  return alignment === "center" ||
+    alignment === "right" ||
+    alignment === "justify"
+    ? alignment
+    : "left";
+}
+
+function TextBlock(props: TextBlockRenderProps) {
+  const listIndex = useListIndex(props.path);
+  const { attributes, children, node } = props;
+  const textAlign = getBlockAlignment(node);
+
+  if (node.listItem) {
+    const inlineMarker = textAlign === "center" || textAlign === "right";
+
+    return (
+      <div
+        {...attributes}
+        className={cn(
+          "relative my-1 min-h-6 leading-6",
+          !inlineMarker && "pl-7",
+        )}
+        style={{
+          marginInlineStart: `${Math.max(0, (node.level ?? 1) - 1) * 1.5}rem`,
+          textAlign,
+        }}
+      >
+        <span
+          aria-hidden="true"
+          contentEditable={false}
+          className={cn(
+            "w-5 select-none text-right text-muted-foreground",
+            inlineMarker ? "mr-2 inline-block" : "absolute left-0",
+          )}
+        >
+          {node.listItem === "number" ? `${listIndex ?? 1}.` : "•"}
+        </span>
+        {children}
+      </div>
+    );
+  }
+
+  if (node.style === "h1") {
+    return (
+      <h1
+        {...attributes}
+        className="mt-6 mb-2 text-3xl font-semibold tracking-tight first:mt-0"
+        style={{ textAlign }}
+      >
+        {children}
+      </h1>
+    );
+  }
+
+  if (node.style === "h2") {
+    return (
+      <h2
+        {...attributes}
+        className="mt-5 mb-2 text-2xl font-semibold tracking-tight first:mt-0"
+        style={{ textAlign }}
+      >
+        {children}
+      </h2>
+    );
+  }
+
+  return (
+    <p
+      {...attributes}
+      className="my-2 min-h-6 leading-6 first:mt-0"
+      style={{ textAlign }}
+    >
+      {children}
+    </p>
+  );
+}
+
+// Keep node registrations stable so the editor does not remount them on each edit.
+const nodes = [
+  defineTextBlock({
+    type: "block",
+    render: (props) => <TextBlock {...props} />,
+  }),
+  defineDecorator({
+    type: "strong",
+    render: ({ children }) => (
+      <strong className="font-semibold">{children}</strong>
+    ),
+  }),
+  defineDecorator({
+    type: "em",
+    render: ({ children }) => <em>{children}</em>,
+  }),
+  defineDecorator({
+    type: "underline",
+    render: ({ children }) => <u>{children}</u>,
+  }),
+];
+
+export function PortableTextEditor({
+  initialValue = emptyValue,
+  onChange,
+  children,
+}: {
+  initialValue?: PortableTextValue;
+  onChange?: (blocks: PortableTextValue) => void;
+  children: ReactNode;
+}) {
+  const initialConfig = useMemo(
+    () => ({ schemaDefinition, initialValue }),
+    [initialValue],
+  );
+  const handleEvent = useCallback(
+    (event: { type: string; value?: PortableTextValue }) => {
+      if (event.type === "mutation") onChange?.(event.value ?? []);
+    },
+    [onChange],
+  );
+
+  return (
+    <EditorProvider initialConfig={initialConfig}>
+      <ListIndexProvider>
+        <EventListenerPlugin on={handleEvent} />
+        <NodePlugin nodes={nodes} />
+        {children}
+      </ListIndexProvider>
+    </EditorProvider>
+  );
+}
+
+export function PortableTextToolbar({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      role="toolbar"
+      aria-label="Text formatting"
+      className={cn("flex flex-wrap items-center gap-1", className)}
+    >
+      {children}
+    </div>
+  );
+}
+
+const styleItems: { label: string; value: PortableTextStyle }[] = [
+  { label: "Paragraph", value: "normal" },
+  { label: "Heading 1", value: "h1" },
+  { label: "Heading 2", value: "h2" },
+];
+
+export function PortableTextStyleSelect() {
+  const toolbarSchema = useToolbarSchema({});
+  const styleSelector = useStyleSelector({ schemaTypes: toolbarSchema.styles });
+  const activeStyle = styleSelector.snapshot.context.activeStyle ?? "normal";
+
+  return (
+    <Select
+      items={styleItems}
+      value={activeStyle}
+      onValueChange={(style) => {
+        if (style) styleSelector.send({ type: "toggle", style });
+      }}
+    >
+      <SelectTrigger
+        aria-label="Text style"
+        disabled={styleSelector.snapshot.matches("disabled")}
+        size="sm"
+        className="w-36"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false}>
+        <SelectGroup>
+          {styleItems.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function PortableTextMarkToggle({
+  mark,
+  label,
+  children,
+}: {
+  mark: PortableTextMark;
+  label: string;
+  children: ReactNode;
+}) {
+  const toolbarSchema = useToolbarSchema({});
+  const schemaType = toolbarSchema.decorators.find(
+    (item) => item.name === mark,
+  );
+
+  if (!schemaType) return null;
+
+  return (
+    <MarkToggle schemaType={schemaType} label={label}>
+      {children}
+    </MarkToggle>
+  );
+}
+
+function MarkToggle({
+  schemaType,
+  label,
+  children,
+}: {
+  schemaType: ReturnType<typeof useToolbarSchema>["decorators"][number];
+  label: string;
+  children: ReactNode;
+}) {
+  const control = useDecoratorButton({ schemaType });
+
+  return (
+    <Toggle
+      type="button"
+      aria-label={label}
+      title={label}
+      variant="outline"
+      size="icon-xs"
+      pressed={control.snapshot.matches({ enabled: "active" })}
+      disabled={control.snapshot.matches("disabled")}
+      onPressedChange={() => control.send({ type: "toggle" })}
+    >
+      {children}
+    </Toggle>
+  );
+}
+
+export function PortableTextListGroup({ children }: { children: ReactNode }) {
+  const editor = useEditor();
+  const activeList = useEditorSelector(editor, getActiveListItem);
+
+  return (
+    <ToggleGroup
+      aria-label="List formatting"
+      variant="outline"
+      size="icon-xs"
+      spacing={1}
+      value={activeList ? [activeList] : []}
+    >
+      {children}
+    </ToggleGroup>
+  );
+}
+
+export function PortableTextListToggle({
+  list,
+  label,
+  children,
+}: {
+  list: PortableTextList;
+  label: string;
+  children: ReactNode;
+}) {
+  const toolbarSchema = useToolbarSchema({});
+  const schemaType = toolbarSchema.lists.find((item) => item.name === list);
+
+  if (!schemaType) return null;
+
+  return (
+    <ListToggle schemaType={schemaType} label={label}>
+      {children}
+    </ListToggle>
+  );
+}
+
+function ListToggle({
+  schemaType,
+  label,
+  children,
+}: {
+  schemaType: ReturnType<typeof useToolbarSchema>["lists"][number];
+  label: string;
+  children: ReactNode;
+}) {
+  const control = useListButton({ schemaType });
+
+  return (
+    <ToggleGroupItem
+      type="button"
+      value={schemaType.name}
+      aria-label={label}
+      title={label}
+      disabled={control.snapshot.matches("disabled")}
+      onPressedChange={() => control.send({ type: "toggle" })}
+    >
+      {children}
+    </ToggleGroupItem>
+  );
+}
+
+export function PortableTextAlignmentGroup({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const editor = useEditor();
+  const selectedBlocks = useEditorSelector(editor, getSelectedTextBlocks);
+  const firstAlignment = selectedBlocks[0]
+    ? getBlockAlignment(selectedBlocks[0].node)
+    : undefined;
+  const activeAlignment = selectedBlocks.every(
+    ({ node }) => getBlockAlignment(node) === firstAlignment,
+  )
+    ? firstAlignment
+    : undefined;
+
+  return (
+    <ToggleGroup
+      aria-label="Text alignment"
+      variant="outline"
+      size="icon-xs"
+      spacing={1}
+      value={activeAlignment ? [activeAlignment] : []}
+    >
+      {children}
+    </ToggleGroup>
+  );
+}
+
+export function PortableTextAlignmentToggle({
+  alignment,
+  label,
+  children,
+}: {
+  alignment: PortableTextAlignment;
+  label: string;
+  children: ReactNode;
+}) {
+  const editor = useEditor();
+
+  return (
+    <ToggleGroupItem
+      type="button"
+      value={alignment}
+      aria-label={label}
+      title={label}
+      onPressedChange={() => {
+        const selectedBlocks = getSelectedTextBlocks(editor.getSnapshot());
+
+        for (const { path } of selectedBlocks) {
+          editor.send(
+            alignment === "left"
+              ? { type: "block.unset", at: path, props: ["textAlign"] }
+              : {
+                  type: "block.set",
+                  at: path,
+                  props: { textAlign: alignment },
+                },
+          );
+        }
+
+        editor.send({ type: "focus" });
+      }}
+    >
+      {children}
+    </ToggleGroupItem>
+  );
+}
+
+export function PortableTextToolbarSeparator({
+  className,
+}: {
+  className?: string;
+}) {
+  return (
+    <Separator
+      orientation="vertical"
+      className={cn("mx-1 h-4 data-vertical:self-center", className)}
+    />
+  );
+}
+
+export function PortableTextContent({
+  className,
+  placeholder = "Start writing...",
+  ...props
+}: PortableTextEditableProps) {
+  return (
+    <PortableTextEditable
+      aria-label="Portable Text editor"
+      spellCheck
+      className={cn(
+        "min-h-72 w-full px-1 py-3 text-sm outline-none",
+        className,
+      )}
+      renderPlaceholder={() => (
+        <span className="px-1 text-muted-foreground">{placeholder}</span>
+      )}
+      {...props}
+    />
+  );
+}
