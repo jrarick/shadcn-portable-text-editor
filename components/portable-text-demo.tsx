@@ -116,7 +116,7 @@ export function PortableTextDemo() {
           <CardDescription>Live output from the editor.</CardDescription>
         </CardHeader>
         <CardContent>
-          <pre className="max-h-[28rem] min-h-72 overflow-auto rounded-lg bg-muted/50 p-4 font-mono text-xs leading-5 text-foreground">
+          <pre className="max-h-112 min-h-72 overflow-auto rounded-lg bg-muted/50 p-4 font-mono text-xs leading-5 text-foreground">
             <code>{JSON.stringify(blocks, null, 2)}</code>
           </pre>
         </CardContent>
