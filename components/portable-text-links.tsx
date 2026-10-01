@@ -29,7 +29,7 @@ import {
   type ReactNode,
 } from "react"
 
-import { validateLinkDestination } from "@/lib/portable-text-link"
+import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -41,6 +41,26 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverTitle } from "@/components/ui/popover"
+
+const linkDestinationSchema = z
+  .string()
+  .trim()
+  .regex(/^https?:\/\//i)
+  .regex(/^[^\s\u0000-\u001f\u007f\\]+$/u)
+  .pipe(z.url({ protocol: /^https?$/ }))
+  // Run this only after URL parsing succeeds, so malformed input never throws.
+  .pipe(
+    z.string().refine((href) => {
+      const url = new URL(href)
+      return !url.username && !url.password
+    }),
+  )
+
+/** Returns the trimmed HTTP/HTTPS destination, or null if validation fails. */
+function validateLinkDestination(input: string): string | null {
+  const result = linkDestinationSchema.safeParse(input)
+  return result.success ? result.data : null
+}
 
 type LinkTarget = {
   key: string

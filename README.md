@@ -32,9 +32,3 @@ Links are stored in each block’s `markDefs` as `{ _type: "link", _key, href, o
 Save validates the destination with Zod and commits a trimmed HTTP/HTTPS URL, including localhost URLs. Relative paths, standalone fragments, `mailto:`, and `tel:` are not accepted. Invalid destinations show an inline error. Cancel, Escape, and dismissal discard the draft. Removing a link keeps its text and other formatting. Selecting multiple blocks or links supports applying a new destination; the preview appears only for one unambiguous link in one block.
 
 Existing non-HTTP annotations retain their content and remain editable or removable. Their preview omits Open; saving requires an HTTP/HTTPS destination.
-
-Run destination validation tests with Node.js 24:
-
-```bash
-node --test lib/portable-text-link.test.mjs
-```
