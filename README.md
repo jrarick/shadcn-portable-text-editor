@@ -15,6 +15,8 @@ pnpm dev
 
 `PortableTextEditor` accepts an optional `initialValue` of Portable Text blocks and calls `onChange(blocks)` after edits. `initialValue` is read when the editor mounts; it is not a controlled `value` prop. The schema supports paragraph, H1–H6, blockquote, bold, italic, underline, strikethrough, highlight, bullet lists, numbered lists, links, and block alignment. Alignment is stored in a block's `textAlign` field; an absent field means left alignment.
 
+List markers cycle every three nesting levels: numbered lists use decimal numbers, lowercase letters, then lowercase Roman numerals; bullet lists use filled circles, outline circles, then squares. Level four repeats the level-one marker style while keeping its indentation.
+
 ## Checks
 
 ```bash

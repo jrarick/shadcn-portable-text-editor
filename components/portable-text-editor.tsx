@@ -33,7 +33,7 @@ import {
   ListIndexProvider,
   useListIndex,
 } from "@portabletext/plugin-list-index"
-import { useCallback, useMemo, type ReactNode } from "react"
+import { useCallback, useMemo, type CSSProperties, type ReactNode } from "react"
 import {
   Heading1Icon,
   Heading2Icon,
@@ -129,6 +129,9 @@ const headingStyles = {
   h6: "mt-3 mb-2 text-sm",
 } as const
 
+const numberedListStyles = ["decimal", "lower-alpha", "lower-roman"] as const
+const bulletedListStyles = ["disc", "circle", "square"] as const
+
 function TextBlock(props: TextBlockRenderProps) {
   const listIndex = useListIndex(props.path)
   const { attributes, children, node } = props
@@ -136,29 +139,29 @@ function TextBlock(props: TextBlockRenderProps) {
 
   if (node.listItem) {
     const inlineMarker = textAlign === "center" || textAlign === "right"
+    const level = Math.max(1, node.level ?? 1)
+    const markerStyle = (
+      node.listItem === "number" ? numberedListStyles : bulletedListStyles
+    )[(level - 1) % 3]
 
     return (
       <div
         {...attributes}
         className={cn(
-          "relative my-1 min-h-6 leading-6",
-          !inlineMarker && "pl-7",
+          "relative my-1 min-h-6 leading-6 first:mt-0 before:w-5 before:select-none before:text-right before:text-muted-foreground before:content-[var(--list-marker)]",
+          inlineMarker
+            ? "before:mr-2 before:inline-block"
+            : "pl-7 before:absolute before:left-0",
         )}
-        style={{
-          marginInlineStart: `${Math.max(0, (node.level ?? 1) - 1) * 1.5}rem`,
-          textAlign,
-        }}
+        style={
+          {
+            "--list-marker": `counter(list-marker, ${markerStyle})${node.listItem === "number" ? ' "."' : ""}`,
+            counterReset: `list-marker ${listIndex ?? 1}`,
+            marginInlineStart: `${(level - 1) * 1.5}rem`,
+            textAlign,
+          } as CSSProperties
+        }
       >
-        <span
-          aria-hidden="true"
-          contentEditable={false}
-          className={cn(
-            "w-5 select-none text-right text-muted-foreground",
-            inlineMarker ? "mr-2 inline-block" : "absolute left-0",
-          )}
-        >
-          {node.listItem === "number" ? `${listIndex ?? 1}.` : "•"}
-        </span>
         {children}
       </div>
     )
