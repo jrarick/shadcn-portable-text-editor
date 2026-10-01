@@ -7,6 +7,8 @@ import {
   AlignRightIcon,
   BoldIcon,
   ItalicIcon,
+  HighlighterIcon,
+  StrikethroughIcon,
   ListIcon,
   ListOrderedIcon,
   Redo2Icon,
@@ -85,7 +87,17 @@ export function PortableTextDemo() {
                 <PortableTextMarkToggle mark="underline" label="Underline">
                   <UnderlineIcon />
                 </PortableTextMarkToggle>
+                <PortableTextMarkToggle
+                  mark="strike-through"
+                  label="Strikethrough"
+                >
+                  <StrikethroughIcon />
+                </PortableTextMarkToggle>
+                <PortableTextMarkToggle mark="highlight" label="Highlight">
+                  <HighlighterIcon />
+                </PortableTextMarkToggle>
               </div>
+              <PortableTextToolbarSeparator />
               <PortableTextLinkButton />
               <PortableTextToolbarSeparator />
               <PortableTextListGroup>

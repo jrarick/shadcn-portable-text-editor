@@ -13,7 +13,7 @@ pnpm dev
 
 `components/portable-text-editor.tsx` exports `PortableTextEditor`, `PortableTextToolbar`, `PortableTextStyleSelect`, `PortableTextMarkToggle`, `PortableTextListGroup`, `PortableTextListToggle`, `PortableTextAlignmentGroup`, `PortableTextAlignmentToggle`, and `PortableTextContent`, `PortableTextLinkButton`, and `PortableTextLinkPopover`. Compose them inside `PortableTextEditor` as shown in `components/portable-text-demo.tsx`.
 
-`PortableTextEditor` accepts an optional `initialValue` of Portable Text blocks and calls `onChange(blocks)` after edits. `initialValue` is read when the editor mounts; it is not a controlled `value` prop. The schema supports paragraph, H1–H6, blockquote, bold, italic, underline, bullet lists, numbered lists, links, and block alignment. Alignment is stored in a block's `textAlign` field; an absent field means left alignment.
+`PortableTextEditor` accepts an optional `initialValue` of Portable Text blocks and calls `onChange(blocks)` after edits. `initialValue` is read when the editor mounts; it is not a controlled `value` prop. The schema supports paragraph, H1–H6, blockquote, bold, italic, underline, strikethrough, highlight, bullet lists, numbered lists, links, and block alignment. Alignment is stored in a block's `textAlign` field; an absent field means left alignment.
 
 ## Checks
 

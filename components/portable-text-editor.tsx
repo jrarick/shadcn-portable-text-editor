@@ -69,7 +69,8 @@ import { cn } from "@/lib/utils"
 export type PortableTextValue = PortableTextBlock[]
 export type PortableTextStyle =
   "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote"
-export type PortableTextMark = "strong" | "em" | "underline"
+export type PortableTextMark =
+  "strong" | "em" | "underline" | "strike-through" | "highlight"
 export type PortableTextList = "bullet" | "number"
 export type PortableTextAlignment = "left" | "center" | "right" | "justify"
 
@@ -77,7 +78,13 @@ const emptyValue: PortableTextValue = []
 
 const schemaDefinition = defineSchema({
   block: { fields: [{ name: "textAlign", type: "string" }] },
-  decorators: [{ name: "strong" }, { name: "em" }, { name: "underline" }],
+  decorators: [
+    { name: "strong" },
+    { name: "em" },
+    { name: "underline" },
+    { name: "strike-through" },
+    { name: "highlight" },
+  ],
   styles: [
     { name: "normal" },
     { name: "h1" },
@@ -224,6 +231,18 @@ const nodes = [
   defineDecorator({
     type: "underline",
     render: ({ children }) => <u>{children}</u>,
+  }),
+  defineDecorator({
+    type: "strike-through",
+    render: ({ children }) => <s>{children}</s>,
+  }),
+  defineDecorator({
+    type: "highlight",
+    render: ({ children }) => (
+      <mark className="rounded-sm bg-highlight text-highlight-foreground">
+        {children}
+      </mark>
+    ),
   }),
 ]
 
