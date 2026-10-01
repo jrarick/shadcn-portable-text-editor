@@ -14,9 +14,12 @@ import {
   type PortableTextTextBlock,
   type TextBlockRenderProps,
 } from "@portabletext/editor"
+import { getBlockStartPoint } from "@portabletext/editor/utils"
 import { EventListenerPlugin, NodePlugin } from "@portabletext/editor/plugins"
 import {
   getActiveListItem,
+  getFirstBlock,
+  getSelection,
   getSelectedTextBlocks,
 } from "@portabletext/editor/selectors"
 import {
@@ -31,6 +34,17 @@ import {
   useListIndex,
 } from "@portabletext/plugin-list-index"
 import { useCallback, useMemo, type ReactNode } from "react"
+import {
+  Heading1Icon,
+  Heading2Icon,
+  Heading3Icon,
+  Heading4Icon,
+  Heading5Icon,
+  Heading6Icon,
+  PilcrowIcon,
+  QuoteIcon,
+  type LucideIcon,
+} from "lucide-react"
 
 import { PortableTextLinkProvider } from "@/components/portable-text-links"
 export {
@@ -53,7 +67,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 
 export type PortableTextValue = PortableTextBlock[]
-export type PortableTextStyle = "normal" | "h1" | "h2"
+export type PortableTextStyle =
+  "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote"
 export type PortableTextMark = "strong" | "em" | "underline"
 export type PortableTextList = "bullet" | "number"
 export type PortableTextAlignment = "left" | "center" | "right" | "justify"
@@ -63,7 +78,16 @@ const emptyValue: PortableTextValue = []
 const schemaDefinition = defineSchema({
   block: { fields: [{ name: "textAlign", type: "string" }] },
   decorators: [{ name: "strong" }, { name: "em" }, { name: "underline" }],
-  styles: [{ name: "normal" }, { name: "h1" }, { name: "h2" }],
+  styles: [
+    { name: "normal" },
+    { name: "h1" },
+    { name: "h2" },
+    { name: "h3" },
+    { name: "h4" },
+    { name: "h5" },
+    { name: "h6" },
+    { name: "blockquote" },
+  ],
   lists: [{ name: "bullet" }, { name: "number" }],
   annotations: [
     {
@@ -88,6 +112,15 @@ function getBlockAlignment(node: PortableTextTextBlock): PortableTextAlignment {
     ? alignment
     : "left"
 }
+
+const headingStyles = {
+  h1: "mt-6 mb-2 text-3xl",
+  h2: "mt-5 mb-2 text-2xl",
+  h3: "mt-4 mb-2 text-xl",
+  h4: "mt-4 mb-2 text-lg",
+  h5: "mt-3 mb-2 text-base",
+  h6: "mt-3 mb-2 text-sm",
+} as const
 
 function TextBlock(props: TextBlockRenderProps) {
   const listIndex = useListIndex(props.path)
@@ -124,27 +157,32 @@ function TextBlock(props: TextBlockRenderProps) {
     )
   }
 
-  if (node.style === "h1") {
+  const headingStyle = node.style as keyof typeof headingStyles
+  if (headingStyles[headingStyle]) {
+    const Heading = headingStyle
     return (
-      <h1
+      <Heading
         {...attributes}
-        className="mt-6 mb-2 text-3xl font-semibold tracking-tight first:mt-0"
+        className={cn(
+          "min-h-6 font-semibold tracking-tight first:mt-0",
+          headingStyles[headingStyle],
+        )}
         style={{ textAlign }}
       >
         {children}
-      </h1>
+      </Heading>
     )
   }
 
-  if (node.style === "h2") {
+  if (node.style === "blockquote") {
     return (
-      <h2
+      <blockquote
         {...attributes}
-        className="mt-5 mb-2 text-2xl font-semibold tracking-tight first:mt-0"
+        className="my-3 min-h-6 border-l-2 border-border pl-4 leading-6 text-muted-foreground italic first:mt-0"
         style={{ textAlign }}
       >
         {children}
-      </h2>
+      </blockquote>
     )
   }
 
@@ -264,23 +302,44 @@ export function PortableTextHistoryButton({
   )
 }
 
-const styleItems: { label: string; value: PortableTextStyle }[] = [
-  { label: "Paragraph", value: "normal" },
-  { label: "Heading 1", value: "h1" },
-  { label: "Heading 2", value: "h2" },
+const styleItems: {
+  label: string
+  value: PortableTextStyle
+  icon: LucideIcon
+}[] = [
+  { label: "Normal", value: "normal", icon: PilcrowIcon },
+  { label: "Heading 1", value: "h1", icon: Heading1Icon },
+  { label: "Heading 2", value: "h2", icon: Heading2Icon },
+  { label: "Heading 3", value: "h3", icon: Heading3Icon },
+  { label: "Heading 4", value: "h4", icon: Heading4Icon },
+  { label: "Heading 5", value: "h5", icon: Heading5Icon },
+  { label: "Heading 6", value: "h6", icon: Heading6Icon },
+  { label: "Blockquote", value: "blockquote", icon: QuoteIcon },
 ]
 
 export function PortableTextStyleSelect() {
+  const editor = useEditor()
   const toolbarSchema = useToolbarSchema({})
   const styleSelector = useStyleSelector({ schemaTypes: toolbarSchema.styles })
   const activeStyle = styleSelector.snapshot.context.activeStyle ?? "normal"
+  const activeItem =
+    styleItems.find((item) => item.value === activeStyle) ?? styleItems[0]
+  const ActiveIcon = activeItem.icon
 
   return (
     <Select
       items={styleItems}
       value={activeStyle}
       onValueChange={(style) => {
-        if (style) styleSelector.send({ type: "toggle", style })
+        if (!style) return
+        const snapshot = editor.getSnapshot()
+        if (!getSelection(snapshot)) {
+          const block = getFirstBlock(snapshot)
+          if (!block) return
+          const point = getBlockStartPoint({ context: snapshot.context, block })
+          editor.send({ type: "select", at: { anchor: point, focus: point } })
+        }
+        styleSelector.send({ type: "toggle", style })
       }}
     >
       <SelectTrigger
@@ -289,13 +348,17 @@ export function PortableTextStyleSelect() {
         size="sm"
         className="w-36"
       >
-        <SelectValue />
+        <SelectValue>
+          <ActiveIcon aria-hidden="true" />
+          {activeItem.label}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
         <SelectGroup>
-          {styleItems.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
+          {styleItems.map(({ value, label, icon: Icon }) => (
+            <SelectItem key={value} value={value}>
+              <Icon aria-hidden="true" />
+              {label}
             </SelectItem>
           ))}
         </SelectGroup>
