@@ -68,7 +68,7 @@ const imageSourceSchema = z
     }),
   )
 
-function validateImageSource(input: string) {
+function validateImageSource(input: string): string | null {
   const result = imageSourceSchema.safeParse(input)
   return result.success ? result.data : null
 }
@@ -169,10 +169,15 @@ export function PortableTextImageBlock({
 function useImageController() {
   const editor = useEditor()
   const toolbar = useToolbarSchema({})
-  const schemaType = useMemo(
-    () => toolbar.blockObjects.find((type) => type.name === "image")!,
-    [toolbar.blockObjects],
-  )
+  const schemaType = useMemo(() => {
+    const schemaType = toolbar.blockObjects.find(
+      (type) => type.name === "image",
+    )
+    if (!schemaType) {
+      throw new Error('PortableTextEditor requires the "image" schema type.')
+    }
+    return schemaType
+  }, [toolbar.blockObjects])
   const schemaTypes = useMemo(() => [schemaType], [schemaType])
   const button = useBlockObjectButton({ schemaType })
   const popover = useBlockObjectPopover({ schemaTypes })
@@ -302,7 +307,10 @@ function useImageController() {
     disabled: button.snapshot.matches("disabled"),
     preview: !!target && !session && dismissed?.identity !== identity,
     anchor: () => popover.snapshot.context.elementRef.current,
-    dismiss(event: Event, reason: string) {
+    dismiss(
+      event: PopoverPrimitive.Root.ChangeEventDetails["event"],
+      reason: PopoverPrimitive.Root.ChangeEventReason,
+    ) {
       const destination =
         event instanceof FocusEvent ? event.relatedTarget : event.target
       if (

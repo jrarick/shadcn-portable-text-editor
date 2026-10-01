@@ -77,10 +77,13 @@ type LinkSession = {
 function useLinkController() {
   const editor = useEditor()
   const toolbar = useToolbarSchema({})
-  const schemaType = useMemo(
-    () => toolbar.annotations.find((type) => type.name === "link")!,
-    [toolbar.annotations],
-  )
+  const schemaType = useMemo(() => {
+    const schemaType = toolbar.annotations.find((type) => type.name === "link")
+    if (!schemaType) {
+      throw new Error('PortableTextEditor requires the "link" schema type.')
+    }
+    return schemaType
+  }, [toolbar.annotations])
   const schemaTypes = useMemo(() => [schemaType], [schemaType])
   const button = useAnnotationButton({ schemaType })
   const popover = useAnnotationPopover({ schemaTypes })
@@ -150,7 +153,10 @@ function useLinkController() {
     if (restoreFocus && saved) restore(saved)
   }
 
-  function dismiss(event: Event, reason: string) {
+  function dismiss(
+    event: PopoverPrimitive.Root.ChangeEventDetails["event"],
+    reason: PopoverPrimitive.Root.ChangeEventReason,
+  ) {
     const eventTarget =
       event instanceof FocusEvent ? event.relatedTarget : event.target
     if (

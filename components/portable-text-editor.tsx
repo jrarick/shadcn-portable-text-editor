@@ -10,6 +10,9 @@ import {
   PortableTextEditable,
   useEditor,
   useEditorSelector,
+  type DecoratorSchemaType,
+  type EditorEmittedEvent,
+  type ListSchemaType,
   type PortableTextBlock,
   type PortableTextEditableProps,
   type PortableTextTextBlock,
@@ -83,6 +86,10 @@ export type PortableTextMark =
 export type PortableTextList = "bullet" | "number"
 export type PortableTextAlignment = "left" | "center" | "right" | "justify"
 
+type HeadingStyle = Extract<PortableTextStyle, `h${number}`>
+type ListMarkerStyle = NonNullable<CSSProperties["listStyleType"]>
+type ListBlockStyle = CSSProperties & { "--list-marker": string }
+
 const emptyValue: PortableTextValue = []
 
 const schemaDefinition = defineSchema({
@@ -128,8 +135,7 @@ const schemaDefinition = defineSchema({
 })
 
 function getBlockAlignment(node: PortableTextTextBlock): PortableTextAlignment {
-  const alignment = (node as PortableTextTextBlock & { textAlign?: string })
-    .textAlign
+  const alignment = "textAlign" in node ? node.textAlign : undefined
 
   return alignment === "center" ||
     alignment === "right" ||
@@ -138,17 +144,29 @@ function getBlockAlignment(node: PortableTextTextBlock): PortableTextAlignment {
     : "left"
 }
 
-const headingStyles = {
+const headingStyles: Readonly<Record<HeadingStyle, string>> = {
   h1: "mt-6 mb-2 text-3xl",
   h2: "mt-5 mb-2 text-2xl",
   h3: "mt-4 mb-2 text-xl",
   h4: "mt-4 mb-2 text-lg",
   h5: "mt-3 mb-2 text-base",
   h6: "mt-3 mb-2 text-sm",
-} as const
+}
 
-const numberedListStyles = ["decimal", "lower-alpha", "lower-roman"] as const
-const bulletedListStyles = ["disc", "circle", "square"] as const
+const numberedListStyles: readonly ListMarkerStyle[] = [
+  "decimal",
+  "lower-alpha",
+  "lower-roman",
+]
+const bulletedListStyles: readonly ListMarkerStyle[] = [
+  "disc",
+  "circle",
+  "square",
+]
+
+function isHeadingStyle(style: string | undefined): style is HeadingStyle {
+  return style !== undefined && Object.hasOwn(headingStyles, style)
+}
 
 function TextBlock(props: TextBlockRenderProps) {
   const listIndex = useListIndex(props.path)
@@ -158,9 +176,15 @@ function TextBlock(props: TextBlockRenderProps) {
   if (node.listItem) {
     const inlineMarker = textAlign === "center" || textAlign === "right"
     const level = Math.max(1, node.level ?? 1)
-    const markerStyle = (
+    const markerStyles =
       node.listItem === "number" ? numberedListStyles : bulletedListStyles
-    )[(level - 1) % 3]
+    const markerStyle = markerStyles[(level - 1) % markerStyles.length]
+    const listStyle: ListBlockStyle = {
+      "--list-marker": `counter(list-marker, ${markerStyle})${node.listItem === "number" ? ' "."' : ""}`,
+      counterReset: `list-marker ${listIndex ?? 1}`,
+      marginInlineStart: `${(level - 1) * 1.5}rem`,
+      textAlign,
+    }
 
     return (
       <div
@@ -171,29 +195,21 @@ function TextBlock(props: TextBlockRenderProps) {
             ? "before:mr-2 before:inline-block"
             : "pl-7 before:absolute before:left-0",
         )}
-        style={
-          {
-            "--list-marker": `counter(list-marker, ${markerStyle})${node.listItem === "number" ? ' "."' : ""}`,
-            counterReset: `list-marker ${listIndex ?? 1}`,
-            marginInlineStart: `${(level - 1) * 1.5}rem`,
-            textAlign,
-          } as CSSProperties
-        }
+        style={listStyle}
       >
         {children}
       </div>
     )
   }
 
-  const headingStyle = node.style as keyof typeof headingStyles
-  if (headingStyles[headingStyle]) {
-    const Heading = headingStyle
+  if (isHeadingStyle(node.style)) {
+    const Heading = node.style
     return (
       <Heading
         {...attributes}
         className={cn(
           "min-h-6 font-semibold tracking-tight first:mt-0",
-          headingStyles[headingStyle],
+          headingStyles[Heading],
         )}
         style={{ textAlign }}
       >
@@ -285,7 +301,7 @@ export function PortableTextEditor({
     [initialValue],
   )
   const handleEvent = useCallback(
-    (event: { type: string; value?: PortableTextValue }) => {
+    (event: EditorEmittedEvent) => {
       if (event.type === "mutation") onChange?.(event.value ?? [])
     },
     [onChange],
@@ -439,7 +455,7 @@ function MarkToggle({
   label,
   children,
 }: {
-  schemaType: ReturnType<typeof useToolbarSchema>["decorators"][number]
+  schemaType: DecoratorSchemaType
   label: string
   children: ReactNode
 }) {
@@ -503,7 +519,7 @@ function ListToggle({
   label,
   children,
 }: {
-  schemaType: ReturnType<typeof useToolbarSchema>["lists"][number]
+  schemaType: ListSchemaType
   label: string
   children: ReactNode
 }) {
