@@ -1,4 +1,4 @@
-import { PortableTextDemoClient } from "@/components/portable-text-demo-client";
+import { PortableTextDemoClient } from "@/components/portable-text-demo-client"
 
 export default function Home() {
   return (
@@ -18,5 +18,5 @@ export default function Home() {
 
       <PortableTextDemoClient />
     </main>
-  );
+  )
 }

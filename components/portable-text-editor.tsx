@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import {
   defineAnnotation,
@@ -13,32 +13,32 @@ import {
   type PortableTextEditableProps,
   type PortableTextTextBlock,
   type TextBlockRenderProps,
-} from "@portabletext/editor";
-import { EventListenerPlugin, NodePlugin } from "@portabletext/editor/plugins";
+} from "@portabletext/editor"
+import { EventListenerPlugin, NodePlugin } from "@portabletext/editor/plugins"
 import {
   getActiveListItem,
   getSelectedTextBlocks,
-} from "@portabletext/editor/selectors";
+} from "@portabletext/editor/selectors"
 import {
   useDecoratorButton,
   useHistoryButtons,
   useListButton,
   useStyleSelector,
   useToolbarSchema,
-} from "@portabletext/toolbar";
+} from "@portabletext/toolbar"
 import {
   ListIndexProvider,
   useListIndex,
-} from "@portabletext/plugin-list-index";
-import { useCallback, useMemo, type ReactNode } from "react";
+} from "@portabletext/plugin-list-index"
+import { useCallback, useMemo, type ReactNode } from "react"
 
-import { PortableTextLinkProvider } from "@/components/portable-text-links";
+import { PortableTextLinkProvider } from "@/components/portable-text-links"
 export {
   PortableTextLinkButton,
   PortableTextLinkPopover,
-} from "@/components/portable-text-links";
+} from "@/components/portable-text-links"
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
@@ -46,19 +46,19 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { cn } from "@/lib/utils";
+} from "@/components/ui/select"
+import { Separator } from "@/components/ui/separator"
+import { Toggle } from "@/components/ui/toggle"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { cn } from "@/lib/utils"
 
-export type PortableTextValue = PortableTextBlock[];
-export type PortableTextStyle = "normal" | "h1" | "h2";
-export type PortableTextMark = "strong" | "em" | "underline";
-export type PortableTextList = "bullet" | "number";
-export type PortableTextAlignment = "left" | "center" | "right" | "justify";
+export type PortableTextValue = PortableTextBlock[]
+export type PortableTextStyle = "normal" | "h1" | "h2"
+export type PortableTextMark = "strong" | "em" | "underline"
+export type PortableTextList = "bullet" | "number"
+export type PortableTextAlignment = "left" | "center" | "right" | "justify"
 
-const emptyValue: PortableTextValue = [];
+const emptyValue: PortableTextValue = []
 
 const schemaDefinition = defineSchema({
   block: { fields: [{ name: "textAlign", type: "string" }] },
@@ -76,26 +76,26 @@ const schemaDefinition = defineSchema({
   ],
   inlineObjects: [],
   blockObjects: [],
-});
+})
 
 function getBlockAlignment(node: PortableTextTextBlock): PortableTextAlignment {
   const alignment = (node as PortableTextTextBlock & { textAlign?: string })
-    .textAlign;
+    .textAlign
 
   return alignment === "center" ||
     alignment === "right" ||
     alignment === "justify"
     ? alignment
-    : "left";
+    : "left"
 }
 
 function TextBlock(props: TextBlockRenderProps) {
-  const listIndex = useListIndex(props.path);
-  const { attributes, children, node } = props;
-  const textAlign = getBlockAlignment(node);
+  const listIndex = useListIndex(props.path)
+  const { attributes, children, node } = props
+  const textAlign = getBlockAlignment(node)
 
   if (node.listItem) {
-    const inlineMarker = textAlign === "center" || textAlign === "right";
+    const inlineMarker = textAlign === "center" || textAlign === "right"
 
     return (
       <div
@@ -121,7 +121,7 @@ function TextBlock(props: TextBlockRenderProps) {
         </span>
         {children}
       </div>
-    );
+    )
   }
 
   if (node.style === "h1") {
@@ -133,7 +133,7 @@ function TextBlock(props: TextBlockRenderProps) {
       >
         {children}
       </h1>
-    );
+    )
   }
 
   if (node.style === "h2") {
@@ -145,7 +145,7 @@ function TextBlock(props: TextBlockRenderProps) {
       >
         {children}
       </h2>
-    );
+    )
   }
 
   return (
@@ -156,7 +156,7 @@ function TextBlock(props: TextBlockRenderProps) {
     >
       {children}
     </p>
-  );
+  )
 }
 
 // Keep node registrations stable so the editor does not remount them on each edit.
@@ -187,27 +187,27 @@ const nodes = [
     type: "underline",
     render: ({ children }) => <u>{children}</u>,
   }),
-];
+]
 
 export function PortableTextEditor({
   initialValue = emptyValue,
   onChange,
   children,
 }: {
-  initialValue?: PortableTextValue;
-  onChange?: (blocks: PortableTextValue) => void;
-  children: ReactNode;
+  initialValue?: PortableTextValue
+  onChange?: (blocks: PortableTextValue) => void
+  children: ReactNode
 }) {
   const initialConfig = useMemo(
     () => ({ schemaDefinition, initialValue }),
     [initialValue],
-  );
+  )
   const handleEvent = useCallback(
     (event: { type: string; value?: PortableTextValue }) => {
-      if (event.type === "mutation") onChange?.(event.value ?? []);
+      if (event.type === "mutation") onChange?.(event.value ?? [])
     },
     [onChange],
-  );
+  )
 
   return (
     <EditorProvider initialConfig={initialConfig}>
@@ -217,15 +217,15 @@ export function PortableTextEditor({
         <PortableTextLinkProvider>{children}</PortableTextLinkProvider>
       </ListIndexProvider>
     </EditorProvider>
-  );
+  )
 }
 
 export function PortableTextToolbar({
   children,
   className,
 }: {
-  children: ReactNode;
-  className?: string;
+  children: ReactNode
+  className?: string
 }) {
   return (
     <div
@@ -235,7 +235,7 @@ export function PortableTextToolbar({
     >
       {children}
     </div>
-  );
+  )
 }
 
 export function PortableTextHistoryButton({
@@ -243,11 +243,11 @@ export function PortableTextHistoryButton({
   label,
   children,
 }: {
-  action: "undo" | "redo";
-  label: string;
-  children: ReactNode;
+  action: "undo" | "redo"
+  label: string
+  children: ReactNode
 }) {
-  const history = useHistoryButtons();
+  const history = useHistoryButtons()
 
   return (
     <Button
@@ -261,26 +261,26 @@ export function PortableTextHistoryButton({
     >
       {children}
     </Button>
-  );
+  )
 }
 
 const styleItems: { label: string; value: PortableTextStyle }[] = [
   { label: "Paragraph", value: "normal" },
   { label: "Heading 1", value: "h1" },
   { label: "Heading 2", value: "h2" },
-];
+]
 
 export function PortableTextStyleSelect() {
-  const toolbarSchema = useToolbarSchema({});
-  const styleSelector = useStyleSelector({ schemaTypes: toolbarSchema.styles });
-  const activeStyle = styleSelector.snapshot.context.activeStyle ?? "normal";
+  const toolbarSchema = useToolbarSchema({})
+  const styleSelector = useStyleSelector({ schemaTypes: toolbarSchema.styles })
+  const activeStyle = styleSelector.snapshot.context.activeStyle ?? "normal"
 
   return (
     <Select
       items={styleItems}
       value={activeStyle}
       onValueChange={(style) => {
-        if (style) styleSelector.send({ type: "toggle", style });
+        if (style) styleSelector.send({ type: "toggle", style })
       }}
     >
       <SelectTrigger
@@ -301,7 +301,7 @@ export function PortableTextStyleSelect() {
         </SelectGroup>
       </SelectContent>
     </Select>
-  );
+  )
 }
 
 export function PortableTextMarkToggle({
@@ -309,22 +309,20 @@ export function PortableTextMarkToggle({
   label,
   children,
 }: {
-  mark: PortableTextMark;
-  label: string;
-  children: ReactNode;
+  mark: PortableTextMark
+  label: string
+  children: ReactNode
 }) {
-  const toolbarSchema = useToolbarSchema({});
-  const schemaType = toolbarSchema.decorators.find(
-    (item) => item.name === mark,
-  );
+  const toolbarSchema = useToolbarSchema({})
+  const schemaType = toolbarSchema.decorators.find((item) => item.name === mark)
 
-  if (!schemaType) return null;
+  if (!schemaType) return null
 
   return (
     <MarkToggle schemaType={schemaType} label={label}>
       {children}
     </MarkToggle>
-  );
+  )
 }
 
 function MarkToggle({
@@ -332,11 +330,11 @@ function MarkToggle({
   label,
   children,
 }: {
-  schemaType: ReturnType<typeof useToolbarSchema>["decorators"][number];
-  label: string;
-  children: ReactNode;
+  schemaType: ReturnType<typeof useToolbarSchema>["decorators"][number]
+  label: string
+  children: ReactNode
 }) {
-  const control = useDecoratorButton({ schemaType });
+  const control = useDecoratorButton({ schemaType })
 
   return (
     <Toggle
@@ -351,12 +349,12 @@ function MarkToggle({
     >
       {children}
     </Toggle>
-  );
+  )
 }
 
 export function PortableTextListGroup({ children }: { children: ReactNode }) {
-  const editor = useEditor();
-  const activeList = useEditorSelector(editor, getActiveListItem);
+  const editor = useEditor()
+  const activeList = useEditorSelector(editor, getActiveListItem)
 
   return (
     <ToggleGroup
@@ -367,7 +365,7 @@ export function PortableTextListGroup({ children }: { children: ReactNode }) {
     >
       {children}
     </ToggleGroup>
-  );
+  )
 }
 
 export function PortableTextListToggle({
@@ -375,20 +373,20 @@ export function PortableTextListToggle({
   label,
   children,
 }: {
-  list: PortableTextList;
-  label: string;
-  children: ReactNode;
+  list: PortableTextList
+  label: string
+  children: ReactNode
 }) {
-  const toolbarSchema = useToolbarSchema({});
-  const schemaType = toolbarSchema.lists.find((item) => item.name === list);
+  const toolbarSchema = useToolbarSchema({})
+  const schemaType = toolbarSchema.lists.find((item) => item.name === list)
 
-  if (!schemaType) return null;
+  if (!schemaType) return null
 
   return (
     <ListToggle schemaType={schemaType} label={label}>
       {children}
     </ListToggle>
-  );
+  )
 }
 
 function ListToggle({
@@ -396,11 +394,11 @@ function ListToggle({
   label,
   children,
 }: {
-  schemaType: ReturnType<typeof useToolbarSchema>["lists"][number];
-  label: string;
-  children: ReactNode;
+  schemaType: ReturnType<typeof useToolbarSchema>["lists"][number]
+  label: string
+  children: ReactNode
 }) {
-  const control = useListButton({ schemaType });
+  const control = useListButton({ schemaType })
 
   return (
     <ToggleGroupItem
@@ -414,24 +412,24 @@ function ListToggle({
     >
       {children}
     </ToggleGroupItem>
-  );
+  )
 }
 
 export function PortableTextAlignmentGroup({
   children,
 }: {
-  children: ReactNode;
+  children: ReactNode
 }) {
-  const editor = useEditor();
-  const selectedBlocks = useEditorSelector(editor, getSelectedTextBlocks);
+  const editor = useEditor()
+  const selectedBlocks = useEditorSelector(editor, getSelectedTextBlocks)
   const firstAlignment = selectedBlocks[0]
     ? getBlockAlignment(selectedBlocks[0].node)
-    : undefined;
+    : undefined
   const activeAlignment = selectedBlocks.every(
     ({ node }) => getBlockAlignment(node) === firstAlignment,
   )
     ? firstAlignment
-    : undefined;
+    : undefined
 
   return (
     <ToggleGroup
@@ -442,7 +440,7 @@ export function PortableTextAlignmentGroup({
     >
       {children}
     </ToggleGroup>
-  );
+  )
 }
 
 export function PortableTextAlignmentToggle({
@@ -450,11 +448,11 @@ export function PortableTextAlignmentToggle({
   label,
   children,
 }: {
-  alignment: PortableTextAlignment;
-  label: string;
-  children: ReactNode;
+  alignment: PortableTextAlignment
+  label: string
+  children: ReactNode
 }) {
-  const editor = useEditor();
+  const editor = useEditor()
 
   return (
     <ToggleGroupItem
@@ -464,7 +462,7 @@ export function PortableTextAlignmentToggle({
       title={label}
       className="size-7 group-data-[spacing=0]/toggle-group:px-0"
       onPressedChange={() => {
-        const selectedBlocks = getSelectedTextBlocks(editor.getSnapshot());
+        const selectedBlocks = getSelectedTextBlocks(editor.getSnapshot())
 
         for (const { path } of selectedBlocks) {
           editor.send(
@@ -475,28 +473,28 @@ export function PortableTextAlignmentToggle({
                   at: path,
                   props: { textAlign: alignment },
                 },
-          );
+          )
         }
 
-        editor.send({ type: "focus" });
+        editor.send({ type: "focus" })
       }}
     >
       {children}
     </ToggleGroupItem>
-  );
+  )
 }
 
 export function PortableTextToolbarSeparator({
   className,
 }: {
-  className?: string;
+  className?: string
 }) {
   return (
     <Separator
       orientation="vertical"
       className={cn("mx-1 h-4 data-vertical:self-center", className)}
     />
-  );
+  )
 }
 
 export function PortableTextContent({
@@ -517,5 +515,5 @@ export function PortableTextContent({
       )}
       {...props}
     />
-  );
+  )
 }

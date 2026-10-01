@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import {
   AlignCenterIcon,
@@ -12,8 +12,8 @@ import {
   Redo2Icon,
   UnderlineIcon,
   Undo2Icon,
-} from "lucide-react";
-import { useState } from "react";
+} from "lucide-react"
+import { useState } from "react"
 
 import {
   Card,
@@ -22,8 +22,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+} from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
 import {
   PortableTextAlignmentGroup,
   PortableTextAlignmentToggle,
@@ -39,12 +39,12 @@ import {
   PortableTextToolbar,
   PortableTextToolbarSeparator,
   type PortableTextValue,
-} from "@/components/portable-text-editor";
+} from "@/components/portable-text-editor"
 
-const initialValue: PortableTextValue = [];
+const initialValue: PortableTextValue = []
 
 export function PortableTextDemo() {
-  const [blocks, setBlocks] = useState<PortableTextValue>(initialValue);
+  const [blocks, setBlocks] = useState<PortableTextValue>(initialValue)
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -149,5 +149,5 @@ export function PortableTextDemo() {
         </CardFooter>
       </Card>
     </div>
-  );
+  )
 }

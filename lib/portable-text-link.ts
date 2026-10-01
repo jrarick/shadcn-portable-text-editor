@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod"
 
 export const linkDestinationSchema = z
   .string()
@@ -9,13 +9,13 @@ export const linkDestinationSchema = z
   // Run this only after URL parsing succeeds, so malformed input never throws.
   .pipe(
     z.string().refine((href) => {
-      const url = new URL(href);
-      return !url.username && !url.password;
+      const url = new URL(href)
+      return !url.username && !url.password
     }),
-  );
+  )
 
 /** Returns the trimmed HTTP/HTTPS destination, or null if validation fails. */
 export function validateLinkDestination(input: string): string | null {
-  const result = linkDestinationSchema.safeParse(input);
-  return result.success ? result.data : null;
+  const result = linkDestinationSchema.safeParse(input)
+  return result.success ? result.data : null
 }
