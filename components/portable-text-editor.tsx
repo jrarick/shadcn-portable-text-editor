@@ -2,6 +2,7 @@
 
 import {
   defineAnnotation,
+  defineBlockObject,
   defineDecorator,
   defineSchema,
   defineTextBlock,
@@ -47,6 +48,14 @@ import {
 } from "lucide-react"
 
 import { PortableTextLinkProvider } from "@/components/portable-text-links"
+import {
+  PortableTextImageBlock,
+  PortableTextImageProvider,
+} from "@/components/portable-text-images"
+export {
+  PortableTextImageButton,
+  PortableTextImagePopover,
+} from "@/components/portable-text-images"
 export {
   PortableTextLinkButton,
   PortableTextLinkPopover,
@@ -106,7 +115,16 @@ const schemaDefinition = defineSchema({
     },
   ],
   inlineObjects: [],
-  blockObjects: [],
+  blockObjects: [
+    {
+      name: "image",
+      fields: [
+        { name: "src", type: "string" },
+        { name: "alt", type: "string" },
+        { name: "caption", type: "string" },
+      ],
+    },
+  ],
 })
 
 function getBlockAlignment(node: PortableTextTextBlock): PortableTextAlignment {
@@ -209,6 +227,10 @@ function TextBlock(props: TextBlockRenderProps) {
 
 // Keep node registrations stable so the editor does not remount them on each edit.
 const nodes = [
+  defineBlockObject({
+    type: "image",
+    render: (props) => <PortableTextImageBlock {...props} />,
+  }),
   defineAnnotation({
     type: "link",
     render: ({ children }) => (
@@ -274,7 +296,9 @@ export function PortableTextEditor({
       <ListIndexProvider>
         <EventListenerPlugin on={handleEvent} />
         <NodePlugin nodes={nodes} />
-        <PortableTextLinkProvider>{children}</PortableTextLinkProvider>
+        <PortableTextLinkProvider>
+          <PortableTextImageProvider>{children}</PortableTextImageProvider>
+        </PortableTextLinkProvider>
       </ListIndexProvider>
     </EditorProvider>
   )
