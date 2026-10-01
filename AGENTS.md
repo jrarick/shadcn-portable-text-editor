@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## shadcn primitives
+
+Do not edit, format, or run codemods on shadcn primitives in `components/ui/`. To change one, pull the latest version from the official shadcn registry with the shadcn CLI and replace the local copy. Put project-specific styling and behavior in composed components outside `components/ui/`.

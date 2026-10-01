@@ -20,6 +20,7 @@ import {
 } from "@portabletext/editor/selectors";
 import {
   useDecoratorButton,
+  useHistoryButtons,
   useListButton,
   useStyleSelector,
   useToolbarSchema,
@@ -30,6 +31,7 @@ import {
 } from "@portabletext/plugin-list-index";
 import { useCallback, useMemo, type ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -213,6 +215,32 @@ export function PortableTextToolbar({
   );
 }
 
+export function PortableTextHistoryButton({
+  action,
+  label,
+  children,
+}: {
+  action: "undo" | "redo";
+  label: string;
+  children: ReactNode;
+}) {
+  const history = useHistoryButtons();
+
+  return (
+    <Button
+      type="button"
+      aria-label={label}
+      title={label}
+      variant="ghost"
+      size="icon-sm"
+      disabled={history.snapshot.matches("disabled")}
+      onClick={() => history.send({ type: `history.${action}` })}
+    >
+      {children}
+    </Button>
+  );
+}
+
 const styleItems: { label: string; value: PortableTextStyle }[] = [
   { label: "Paragraph", value: "normal" },
   { label: "Heading 1", value: "h1" },
@@ -292,8 +320,8 @@ function MarkToggle({
       type="button"
       aria-label={label}
       title={label}
-      variant="outline"
-      size="icon-xs"
+      size="sm"
+      className="size-7 p-0"
       pressed={control.snapshot.matches({ enabled: "active" })}
       disabled={control.snapshot.matches("disabled")}
       onPressedChange={() => control.send({ type: "toggle" })}
@@ -310,9 +338,8 @@ export function PortableTextListGroup({ children }: { children: ReactNode }) {
   return (
     <ToggleGroup
       aria-label="List formatting"
-      variant="outline"
-      size="icon-xs"
-      spacing={1}
+      size="sm"
+      spacing={0}
       value={activeList ? [activeList] : []}
     >
       {children}
@@ -358,6 +385,7 @@ function ListToggle({
       value={schemaType.name}
       aria-label={label}
       title={label}
+      className="size-7 group-data-[spacing=0]/toggle-group:px-0"
       disabled={control.snapshot.matches("disabled")}
       onPressedChange={() => control.send({ type: "toggle" })}
     >
@@ -385,9 +413,8 @@ export function PortableTextAlignmentGroup({
   return (
     <ToggleGroup
       aria-label="Text alignment"
-      variant="outline"
-      size="icon-xs"
-      spacing={1}
+      size="sm"
+      spacing={0}
       value={activeAlignment ? [activeAlignment] : []}
     >
       {children}
@@ -412,6 +439,7 @@ export function PortableTextAlignmentToggle({
       value={alignment}
       aria-label={label}
       title={label}
+      className="size-7 group-data-[spacing=0]/toggle-group:px-0"
       onPressedChange={() => {
         const selectedBlocks = getSelectedTextBlocks(editor.getSnapshot());
 

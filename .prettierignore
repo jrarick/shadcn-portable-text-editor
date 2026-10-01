@@ -3,6 +3,7 @@ out/
 build/
 coverage/
 node_modules/
+components/ui/
 pnpm-lock.yaml
 next-env.d.ts
 *.tsbuildinfo

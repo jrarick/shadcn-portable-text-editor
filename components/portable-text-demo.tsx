@@ -9,7 +9,9 @@ import {
   ItalicIcon,
   ListIcon,
   ListOrderedIcon,
+  Redo2Icon,
   UnderlineIcon,
+  Undo2Icon,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -27,6 +29,7 @@ import {
   PortableTextAlignmentToggle,
   PortableTextContent,
   PortableTextEditor,
+  PortableTextHistoryButton,
   PortableTextListGroup,
   PortableTextListToggle,
   PortableTextMarkToggle,
@@ -53,17 +56,34 @@ export function PortableTextDemo() {
         <CardContent>
           <PortableTextEditor initialValue={initialValue} onChange={setBlocks}>
             <PortableTextToolbar className="pb-3">
+              <div
+                role="group"
+                aria-label="History"
+                className="flex items-center gap-0"
+              >
+                <PortableTextHistoryButton action="undo" label="Undo">
+                  <Undo2Icon />
+                </PortableTextHistoryButton>
+                <PortableTextHistoryButton action="redo" label="Redo">
+                  <Redo2Icon />
+                </PortableTextHistoryButton>
+              </div>
               <PortableTextStyleSelect />
-              <PortableTextToolbarSeparator />
-              <PortableTextMarkToggle mark="strong" label="Bold">
-                <BoldIcon />
-              </PortableTextMarkToggle>
-              <PortableTextMarkToggle mark="em" label="Italic">
-                <ItalicIcon />
-              </PortableTextMarkToggle>
-              <PortableTextMarkToggle mark="underline" label="Underline">
-                <UnderlineIcon />
-              </PortableTextMarkToggle>
+              <div
+                role="group"
+                aria-label="Text marks"
+                className="flex items-center gap-0"
+              >
+                <PortableTextMarkToggle mark="strong" label="Bold">
+                  <BoldIcon />
+                </PortableTextMarkToggle>
+                <PortableTextMarkToggle mark="em" label="Italic">
+                  <ItalicIcon />
+                </PortableTextMarkToggle>
+                <PortableTextMarkToggle mark="underline" label="Underline">
+                  <UnderlineIcon />
+                </PortableTextMarkToggle>
+              </div>
               <PortableTextToolbarSeparator />
               <PortableTextListGroup>
                 <PortableTextListToggle list="bullet" label="Bulleted list">
