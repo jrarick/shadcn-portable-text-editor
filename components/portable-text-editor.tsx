@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  defineAnnotation,
   defineDecorator,
   defineSchema,
   defineTextBlock,
@@ -31,6 +32,12 @@ import {
 } from "@portabletext/plugin-list-index";
 import { useCallback, useMemo, type ReactNode } from "react";
 
+import { PortableTextLinkProvider } from "@/components/portable-text-links";
+export {
+  PortableTextLinkButton,
+  PortableTextLinkPopover,
+} from "@/components/portable-text-links";
+
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -58,7 +65,15 @@ const schemaDefinition = defineSchema({
   decorators: [{ name: "strong" }, { name: "em" }, { name: "underline" }],
   styles: [{ name: "normal" }, { name: "h1" }, { name: "h2" }],
   lists: [{ name: "bullet" }, { name: "number" }],
-  annotations: [],
+  annotations: [
+    {
+      name: "link",
+      fields: [
+        { name: "href", type: "string" },
+        { name: "openInNewTab", type: "boolean" },
+      ],
+    },
+  ],
   inlineObjects: [],
   blockObjects: [],
 });
@@ -146,6 +161,14 @@ function TextBlock(props: TextBlockRenderProps) {
 
 // Keep node registrations stable so the editor does not remount them on each edit.
 const nodes = [
+  defineAnnotation({
+    type: "link",
+    render: ({ children }) => (
+      <span className="text-primary underline decoration-primary/50 underline-offset-2">
+        {children}
+      </span>
+    ),
+  }),
   defineTextBlock({
     type: "block",
     render: (props) => <TextBlock {...props} />,
@@ -191,7 +214,7 @@ export function PortableTextEditor({
       <ListIndexProvider>
         <EventListenerPlugin on={handleEvent} />
         <NodePlugin nodes={nodes} />
-        {children}
+        <PortableTextLinkProvider>{children}</PortableTextLinkProvider>
       </ListIndexProvider>
     </EditorProvider>
   );

@@ -30,6 +30,8 @@ import {
   PortableTextContent,
   PortableTextEditor,
   PortableTextHistoryButton,
+  PortableTextLinkButton,
+  PortableTextLinkPopover,
   PortableTextListGroup,
   PortableTextListToggle,
   PortableTextMarkToggle,
@@ -84,6 +86,7 @@ export function PortableTextDemo() {
                   <UnderlineIcon />
                 </PortableTextMarkToggle>
               </div>
+              <PortableTextLinkButton />
               <PortableTextToolbarSeparator />
               <PortableTextListGroup>
                 <PortableTextListToggle list="bullet" label="Bulleted list">
@@ -123,6 +126,7 @@ export function PortableTextDemo() {
             </PortableTextToolbar>
             <Separator />
             <PortableTextContent />
+            <PortableTextLinkPopover />
           </PortableTextEditor>
         </CardContent>
         <CardFooter className="text-xs text-muted-foreground">
