@@ -1,0 +1,364 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "portable-text-editor",
+  "homepage": "http://localhost:3000",
+  "items": [
+    {
+      "name": "document-editor-base",
+      "title": "Document editor (Base UI)",
+      "description": "A complete Portable Text editor with formatting, history, nested lists, alignment, links, and images.",
+      "dependencies": [
+        "@portabletext/editor@^8.2.1",
+        "@portabletext/toolbar@^9.0.15",
+        "@portabletext/plugin-list-index@^2.0.14",
+        "zod@^4.6.5",
+        "cn@^0.4.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
+        "@base-ui/react@^1.8.0"
+      ],
+      "registryDependencies": [
+        "button",
+        "select",
+        "toggle",
+        "toggle-group",
+        "popover",
+        "dialog",
+        "checkbox",
+        "field",
+        "input",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "registry/shared/controls.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/controls.ts"
+        },
+        {
+          "path": "registry/shared/dismissal.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/dismissal.ts"
+        },
+        {
+          "path": "registry/shared/editor.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/editor.tsx"
+        },
+        {
+          "path": "registry/shared/image-renderer.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/image-renderer.tsx"
+        },
+        {
+          "path": "registry/shared/images.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/images.tsx"
+        },
+        {
+          "path": "registry/shared/links.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/links.tsx"
+        },
+        {
+          "path": "registry/shared/renderers.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/renderers.tsx"
+        },
+        {
+          "path": "registry/shared/schema.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/schema.ts"
+        },
+        {
+          "path": "registry/shared/validation.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/validation.ts"
+        },
+        {
+          "path": "registry/base/controls.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/base/controls.tsx"
+        },
+        {
+          "path": "registry/base/document-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/base/document-editor.tsx"
+        },
+        {
+          "path": "registry/base/images.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/base/images.tsx"
+        },
+        {
+          "path": "registry/base/links.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/base/links.tsx"
+        },
+        {
+          "path": "registry/base/overlays.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/base/overlays.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-highlight": "var(--highlight)",
+          "color-highlight-foreground": "var(--highlight-foreground)"
+        },
+        "light": {
+          "highlight": "oklch(0.92 0.13 95)",
+          "highlight-foreground": "oklch(0.205 0 0)"
+        },
+        "dark": {
+          "highlight": "oklch(0.42 0.08 95)",
+          "highlight-foreground": "oklch(0.985 0 0)"
+        }
+      },
+      "meta": {
+        "primitiveLibrary": "base",
+        "block": "document-editor"
+      },
+      "docs": "Requires a matching base shadcn project. Import PortableTextDocumentEditor from your components/portable-text/base/document-editor. initialValue initializes a session; onChange emits Portable Text blocks.",
+      "type": "registry:block"
+    },
+    {
+      "name": "document-editor-radix",
+      "title": "Document editor (Radix)",
+      "description": "A complete Portable Text editor with formatting, history, nested lists, alignment, links, and images.",
+      "dependencies": [
+        "@portabletext/editor@^8.2.1",
+        "@portabletext/toolbar@^9.0.15",
+        "@portabletext/plugin-list-index@^2.0.14",
+        "zod@^4.6.5",
+        "cn@^0.4.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
+        "radix-ui@^1.6.7"
+      ],
+      "registryDependencies": [
+        "button",
+        "select",
+        "toggle",
+        "toggle-group",
+        "popover",
+        "dialog",
+        "checkbox",
+        "field",
+        "input",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "registry/shared/controls.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/controls.ts"
+        },
+        {
+          "path": "registry/shared/dismissal.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/dismissal.ts"
+        },
+        {
+          "path": "registry/shared/editor.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/editor.tsx"
+        },
+        {
+          "path": "registry/shared/image-renderer.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/image-renderer.tsx"
+        },
+        {
+          "path": "registry/shared/images.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/images.tsx"
+        },
+        {
+          "path": "registry/shared/links.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/links.tsx"
+        },
+        {
+          "path": "registry/shared/renderers.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/renderers.tsx"
+        },
+        {
+          "path": "registry/shared/schema.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/schema.ts"
+        },
+        {
+          "path": "registry/shared/validation.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/validation.ts"
+        },
+        {
+          "path": "registry/radix/controls.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/radix/controls.tsx"
+        },
+        {
+          "path": "registry/radix/document-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/radix/document-editor.tsx"
+        },
+        {
+          "path": "registry/radix/images.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/radix/images.tsx"
+        },
+        {
+          "path": "registry/radix/links.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/radix/links.tsx"
+        },
+        {
+          "path": "registry/radix/overlays.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/radix/overlays.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-highlight": "var(--highlight)",
+          "color-highlight-foreground": "var(--highlight-foreground)"
+        },
+        "light": {
+          "highlight": "oklch(0.92 0.13 95)",
+          "highlight-foreground": "oklch(0.205 0 0)"
+        },
+        "dark": {
+          "highlight": "oklch(0.42 0.08 95)",
+          "highlight-foreground": "oklch(0.985 0 0)"
+        }
+      },
+      "meta": {
+        "primitiveLibrary": "radix",
+        "block": "document-editor"
+      },
+      "docs": "Requires a matching radix shadcn project. Import PortableTextDocumentEditor from your components/portable-text/radix/document-editor. initialValue initializes a session; onChange emits Portable Text blocks.",
+      "type": "registry:block"
+    },
+    {
+      "name": "document-editor-react-aria",
+      "title": "Document editor (React Aria)",
+      "description": "A complete Portable Text editor with formatting, history, nested lists, alignment, links, and images.",
+      "dependencies": [
+        "@portabletext/editor@^8.2.1",
+        "@portabletext/toolbar@^9.0.15",
+        "@portabletext/plugin-list-index@^2.0.14",
+        "zod@^4.6.5",
+        "cn@^0.4.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
+        "react-aria-components@^1.21.1"
+      ],
+      "registryDependencies": [
+        "button",
+        "select",
+        "toggle",
+        "toggle-group",
+        "popover",
+        "dialog",
+        "checkbox",
+        "field",
+        "input",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "registry/shared/controls.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/controls.ts"
+        },
+        {
+          "path": "registry/shared/dismissal.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/dismissal.ts"
+        },
+        {
+          "path": "registry/shared/editor.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/editor.tsx"
+        },
+        {
+          "path": "registry/shared/image-renderer.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/image-renderer.tsx"
+        },
+        {
+          "path": "registry/shared/images.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/images.tsx"
+        },
+        {
+          "path": "registry/shared/links.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/links.tsx"
+        },
+        {
+          "path": "registry/shared/renderers.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/renderers.tsx"
+        },
+        {
+          "path": "registry/shared/schema.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/schema.ts"
+        },
+        {
+          "path": "registry/shared/validation.ts",
+          "type": "registry:component",
+          "target": "@components/portable-text/shared/validation.ts"
+        },
+        {
+          "path": "registry/react-aria/controls.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/react-aria/controls.tsx"
+        },
+        {
+          "path": "registry/react-aria/document-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/react-aria/document-editor.tsx"
+        },
+        {
+          "path": "registry/react-aria/images.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/react-aria/images.tsx"
+        },
+        {
+          "path": "registry/react-aria/links.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/react-aria/links.tsx"
+        },
+        {
+          "path": "registry/react-aria/overlays.tsx",
+          "type": "registry:component",
+          "target": "@components/portable-text/react-aria/overlays.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-highlight": "var(--highlight)",
+          "color-highlight-foreground": "var(--highlight-foreground)"
+        },
+        "light": {
+          "highlight": "oklch(0.92 0.13 95)",
+          "highlight-foreground": "oklch(0.205 0 0)"
+        },
+        "dark": {
+          "highlight": "oklch(0.42 0.08 95)",
+          "highlight-foreground": "oklch(0.985 0 0)"
+        }
+      },
+      "meta": {
+        "primitiveLibrary": "react-aria",
+        "block": "document-editor"
+      },
+      "docs": "Requires a matching react-aria shadcn project. Import PortableTextDocumentEditor from your components/portable-text/react-aria/document-editor. initialValue initializes a session; onChange emits Portable Text blocks.",
+      "type": "registry:block"
+    }
+  ]
+}

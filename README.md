@@ -1,44 +1,92 @@
-# shadcn Portable Text Editor
+# Portable Text editor registry
 
-A small [Portable Text](https://www.portabletext.org/) editor built with shadcn/ui. The home route is a live demo with a JSON preview.
+One composable document-editor block, available with Base UI, Radix, or React Aria. Each version supports undo/redo, headings, blockquotes, text marks, nested lists, alignment, links, and hosted images using the same Portable Text schema.
 
-## Run locally
+## Run the demo
 
-```bash
+```sh
 pnpm install
 pnpm dev
 ```
 
-## Reuse the editor
+Open the local server. The library switcher starts a fresh empty editor each time the library changes, resetting the document, JSON output, history, selection, and overlays. Selecting the active library does not reset anything. Demo state is not persisted.
 
-`components/portable-text-editor.tsx` exports `PortableTextEditor`, `PortableTextToolbar`, `PortableTextStyleSelect`, `PortableTextMarkToggle`, `PortableTextListGroup`, `PortableTextListToggle`, `PortableTextAlignmentGroup`, `PortableTextAlignmentToggle`, `PortableTextContent`, `PortableTextLinkButton`, `PortableTextLinkPopover`, `PortableTextImageButton`, and `PortableTextImagePopover`. Compose them inside `PortableTextEditor` as shown in `components/portable-text-demo.tsx`.
+## Install a block
 
-`PortableTextEditor` accepts an optional `initialValue` of Portable Text blocks and calls `onChange(blocks)` after edits. `initialValue` is read when the editor mounts; it is not a controlled `value` prop. The schema supports paragraph, H1–H6, blockquote, bold, italic, underline, strikethrough, highlight, bullet lists, numbered lists, links, and block alignment. Alignment is stored in a block's `textAlign` field; an absent field means left alignment.
+Keep the registry server running, then run one command **in your consumer project**:
 
-List markers cycle every three nesting levels: numbered lists use decimal numbers, lowercase letters, then lowercase Roman numerals; bullet lists use filled circles, outline circles, then squares. Level four repeats the level-one marker style while keeping its indentation.
+```sh
+# Base UI shadcn project (base-nova, etc.)
+pnpm dlx shadcn@latest add http://localhost:3000/r/document-editor-base.json
 
-## Checks
+# Radix shadcn project (radix-nova, etc.)
+pnpm dlx shadcn@latest add http://localhost:3000/r/document-editor-radix.json
 
-```bash
+# React Aria shadcn project (aria-nova, etc.)
+pnpm dlx shadcn@latest add http://localhost:3000/r/document-editor-react-aria.json
+```
+
+Use the port and hostname shown by your running server. The demo's copyable command uses its current origin. The registry catalog is available at `/r/registry.json`. A public deployment or registered namespace is not required.
+
+The variant must match the primitive library in the consumer's `components.json`. The block reuses that project's shadcn components and theme; it does not replace them with private controls. Do not overwrite customized primitives just to install this block. Use a current shadcn CLI with registry target-placeholder and React Aria support.
+
+Example for Base UI (replace `base` with `radix` or `react-aria` as appropriate):
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import {
+  PortableTextDocumentEditor,
+  type PortableTextValue,
+} from "@/components/portable-text/base/document-editor"
+
+const initialValue: PortableTextValue = []
+
+export function MyEditor() {
+  const [value, setValue] = useState<PortableTextValue>(initialValue)
+  return (
+    <>
+      <PortableTextDocumentEditor
+        initialValue={initialValue}
+        onChange={setValue}
+        className="w-full"
+      />
+      <pre>{JSON.stringify(value, null, 2)}</pre>
+    </>
+  )
+}
+```
+
+`initialValue` initializes one editor session, rather than controlling its value. Remount with a new React `key` to load a different document. `onChange` emits the complete current Portable Text value on mutation. Custom aliases in `components.json` determine the installed paths and imports.
+
+Installed blocks are React components with no Next.js imports. If using Next.js, follow your application's editor SSR requirements; this demo loads the editor on the client. The block excludes the library switcher, cards, installation controls, and JSON viewer.
+
+## Source organization
+
+- `registry/shared/`: editor root and content surface, schema, document renderers, feature controllers, URL validation, and normalized dismissal intents. No primitive-library imports.
+- `registry/base/`, `registry/radix/`, `registry/react-aria/`: native controls, forms, overlays, and editable document-editor compositions. Add future blocks alongside the existing composition.
+- `components/preview-ui/`: official Nova components downloaded with the shadcn CLI, isolated by library for simultaneous previews. These do not ship in registry payloads. Keep project-specific behavior in registry compositions.
+- `components/ui/`: existing site-shell primitives. Do not edit them directly.
+
+There is one source for shared behavior. Each block includes its required shared files plus one library variant; no runtime library-switching provider ships to consumers. The default schema includes links and images; the lower-level shared root accepts schema definitions, render nodes, and children for future compositions.
+
+## Registry build and verification
+
+```sh
+pnpm registry:build       # Generate manifest and static /r payloads
+pnpm registry:check       # Validate schemas and compare deterministic output
+pnpm test                 # Feature-controller and validation unit tests
+pnpm exec playwright install chromium
+pnpm test:e2e             # Three-library browser behavior suite
+pnpm test:install         # Fresh custom-alias consumer installs and React rendering
 pnpm lint
-pnpm format:check
+pnpm exec tsc --noEmit
 pnpm build
 ```
 
-## Links
+`predev` and `prebuild` generate registry payloads automatically. `registry.json` is the generated, committed manifest; `public/r/` is generated and ignored. The build uses the shadcn CLI and rewrites preview UI imports to consumer UI imports before installation. Re-run the build after editing registry sources while a development server is running.
 
-Compose `PortableTextLinkButton` in the toolbar and `PortableTextLinkPopover` beside `PortableTextContent`, inside `PortableTextEditor`. Select text and choose Add link; creation requires a nonempty selection. Placing the caret inside an existing link shows Open, Edit, and Remove actions. The toolbar button also edits the active link.
+`test:install` requires a running registry server and network access for official registry components and npm dependencies. It creates temporary projects, installs all three variants with custom component aliases, checks types and dependency isolation, and renders each in plain React through Vite. It cleans up the projects afterward. Set `REGISTRY_ORIGIN` to use another server origin.
 
-Links are stored in each block’s `markDefs` as `{ _type: "link", _key, href, openInNewTab }`; spans reference the annotation key in `marks`. Missing `openInNewTab` means false. The editor displays link text without navigating; the preview’s Open action opens a separate tab. Content renderers should apply `target="_blank"` and `rel="noopener noreferrer"` when `openInNewTab` is true.
-
-Save validates the destination with Zod and commits a trimmed HTTP/HTTPS URL, including localhost URLs. Relative paths, standalone fragments, `mailto:`, and `tel:` are not accepted. Invalid destinations show an inline error. Cancel, Escape, and dismissal discard the draft. Removing a link keeps its text and other formatting. Selecting multiple blocks or links supports applying a new destination; the preview appears only for one unambiguous link in one block.
-
-Existing non-HTTP annotations retain their content and remain editable or removable. Their preview omits Open; saving requires an HTTP/HTTPS destination.
-
-## Images
-
-Compose `PortableTextImageButton` in the toolbar and `PortableTextImagePopover` beside `PortableTextContent`, inside `PortableTextEditor`. Add image opens a dialog with an HTTP/HTTPS image URL, optional alt text, optional caption, and a preview refreshed when the URL field loses focus. Save inserts after the selected block without replacing selected text; in an untouched editor it inserts at the beginning. Invalid URLs show “Enter a valid URL” and retain the draft.
-
-Images are stored as `{ _type: "image", _key, src, alt, caption }` block objects. Missing alt text and captions render as empty. Images load directly from their hosted URLs, scale to the editor width without cropping, and show a fallback if loading fails. A valid URL can still be saved when the image cannot load.
-
-Selecting an image shows Edit and Remove actions; the toolbar button also edits the selected image. Edits remain local until Save. Cancel, Escape, and dismissal discard changes and restore selection and editor focus. Removal preserves surrounding content, and image changes support undo and redo. File uploads, inline images, resizing, and alignment controls are not included.
+Public hosting, additional editor arrangements, schema/configuration builders, file uploads, and persistence integrations are deferred. Hosted image URLs are validated HTTP/HTTPS URLs; alt text and captions are optional. Library variants share document behavior while retaining their native control and overlay APIs.
