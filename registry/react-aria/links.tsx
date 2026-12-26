@@ -1,17 +1,17 @@
 "use client"
-import { useId, useState } from "react"
+import { useState } from "react"
+import { useUrlField } from "../shared/url-field"
 import { AnchoredPopover } from "./overlays"
 import { LinkIcon, ExternalLinkIcon } from "lucide-react"
-import { useLinks, type LinkTarget } from "../shared/links"
+import {
+  PortableTextLinkProvider,
+  useLinks,
+  type LinkTarget,
+} from "../shared/links"
 import { validateLinkDestination } from "../shared/validation"
 import { Button, LinkButton } from "@/components/preview-ui/aria/button"
 import { Checkbox } from "@/components/preview-ui/aria/checkbox"
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/preview-ui/aria/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "./fields"
 import { Input } from "@/components/preview-ui/aria/input"
 import { PopoverTitle } from "@/components/preview-ui/aria/popover"
 
@@ -45,42 +45,21 @@ function LinkForm({
   onSave: (href: string, openInNewTab: boolean) => void
   onCancel: () => void
 }) {
-  const id = useId()
-  const [href, setHref] = useState(target?.href ?? "")
   const [newTab, setNewTab] = useState(target?.openInNewTab ?? false)
-  const [error, setError] = useState(false)
+  const { id, field, error, submit } = useUrlField(target?.href ?? "", (href) =>
+    onSave(href, newTab),
+  )
   return (
-    <form
-      className="flex flex-col gap-4"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        const valid = validateLinkDestination(href)
-        if (!valid) {
-          setError(true)
-          return
-        }
-        onSave(valid, newTab)
-      }}
-    >
+    <form className="flex flex-col gap-4" noValidate onSubmit={submit}>
       <PopoverTitle>{target ? "Edit link" : "Add link"}</PopoverTitle>
       <FieldGroup>
         <Field data-invalid={error || undefined}>
-          <FieldLabel htmlFor={`${id}-url`}>URL</FieldLabel>
-          <Input
-            id={`${id}-url`}
-            autoFocus
-            value={href}
-            placeholder="https://example.com"
-            aria-invalid={error}
-            aria-describedby={error ? `${id}-error` : undefined}
-            onChange={(event) => {
-              setHref(event.target.value)
-              setError(false)
-            }}
-          />
+          <FieldLabel htmlFor={field.id}>URL</FieldLabel>
+          <Input {...field} placeholder="https://example.com" />
           {error && (
-            <FieldError id={`${id}-error`}>Enter a valid URL</FieldError>
+            <FieldError id={`${id}-error`}>
+              Enter a valid URL starting with http:// or https://.
+            </FieldError>
           )}
         </Field>
         <Field orientation="horizontal">
@@ -164,5 +143,14 @@ export function PortableTextLinkPopover() {
         </>
       ) : null}
     </AnchoredPopover>
+  )
+}
+
+export function PortableTextLink() {
+  return (
+    <PortableTextLinkProvider>
+      <PortableTextLinkButton />
+      <PortableTextLinkPopover />
+    </PortableTextLinkProvider>
   )
 }

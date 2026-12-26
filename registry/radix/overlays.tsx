@@ -1,8 +1,8 @@
 "use client"
 
 import { Popover as Primitive } from "radix-ui"
-import { useEffect, useMemo, useRef, type ReactNode } from "react"
-import { Dialog, DialogContent } from "@/components/preview-ui/radix/dialog"
+import { useMemo, type ReactNode } from "react"
+
 import type { Dismissal } from "../shared/dismissal"
 
 type Anchor = Element | null | (() => Element | null)
@@ -39,7 +39,8 @@ export function AnchoredPopover({
           side="bottom"
           align="start"
           sideOffset={8}
-          className="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-lg bg-popover p-3 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none"
+          collisionPadding={8}
+          className="flex max-h-[calc(100dvh-1rem)] w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-lg bg-popover p-3 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none"
           onOpenAutoFocus={(event) => {
             if (!editing) event.preventDefault()
           }}
@@ -63,46 +64,5 @@ export function AnchoredPopover({
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>
-  )
-}
-
-export function ImageDialog({
-  open,
-  onClose,
-  afterClose,
-  editorElement,
-  children,
-}: {
-  open: boolean
-  onClose: () => void
-  afterClose: () => void
-  editorElement: () => Element | undefined
-  children: ReactNode
-}) {
-  const previous = useRef(open)
-  useEffect(() => {
-    if (previous.current && !open) afterClose()
-    previous.current = open
-  }, [open, afterClose])
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(value) => {
-        if (!value) onClose()
-      }}
-    >
-      <DialogContent
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
-        onCloseAutoFocus={(event) => {
-          event.preventDefault()
-          ;(() => {
-            const element = editorElement()
-            if (element instanceof HTMLElement) element.focus()
-          })()
-        }}
-      >
-        {children}
-      </DialogContent>
-    </Dialog>
   )
 }

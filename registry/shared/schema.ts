@@ -4,6 +4,7 @@ import {
   type PortableTextBlock,
 } from "@portabletext/editor"
 export type PortableTextValue = PortableTextBlock[]
+export type ImageValue = { src: string; alt: string; caption: string }
 export type PortableTextStyle =
   "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote"
 export type PortableTextMark =

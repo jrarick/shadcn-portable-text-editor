@@ -8,6 +8,11 @@ async function selectAll(page: Page) {
   await editor(page).focus()
   await page.keyboard.press("ControlOrMeta+a")
 }
+async function replaceText(page: Page, text: string) {
+  // Real keystrokes go through the editor's beforeinput handler in every browser.
+  await selectAll(page)
+  await page.keyboard.type(text)
+}
 async function start(page: Page, library: string) {
   await page.goto("/")
   await expect(editor(page)).toBeVisible()
@@ -20,7 +25,7 @@ for (const library of libraries) {
     page,
   }) => {
     await start(page, library)
-    await editor(page).fill("Hello editor")
+    await replaceText(page, "Hello editor")
     await selectAll(page)
     await page.getByRole("button", { name: "Bold", exact: true }).click()
     await expect(output(page)).toContainText('"strong"')
@@ -42,12 +47,16 @@ for (const library of libraries) {
       .click()
     await page.getByRole("option", { name: "Heading 2" }).click()
     await expect(output(page)).toContainText('"style": "h2"')
+    if (library === "React Aria")
+      await expect(
+        page.getByRole("button", { name: /Text style/ }),
+      ).toHaveAccessibleName(/Heading 2/)
   })
   test(`${library}: link validation, save, edit, remove, and Escape`, async ({
     page,
   }) => {
     await start(page, library)
-    await editor(page).fill("Link text")
+    await replaceText(page, "Link text")
     await selectAll(page)
     await page.getByRole("button", { name: "Add link", exact: true }).click()
     await page.getByLabel("URL", { exact: true }).fill("javascript:alert(1)")
@@ -74,17 +83,49 @@ for (const library of libraries) {
     await page.getByRole("button", { name: "Remove", exact: true }).click()
     await expect(output(page)).not.toContainText('"href"')
   })
+  test(`${library}: link validation leaves the wrapped toolbar accessible`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await start(page, library)
+    await replaceText(page, "Example")
+    await selectAll(page)
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }))
+    const toolbar = page.getByRole("toolbar")
+    await toolbar.getByRole("button", { name: "Add link" }).click()
+    const input = page.getByLabel("URL", { exact: true })
+    await input.fill("invalid")
+    const save = page.getByRole("button", { name: "Save", exact: true })
+    await save.click()
+    await expect(page.getByText("Enter a valid URL")).toBeVisible()
+    await expect(input).toBeFocused()
+    await expect(save).toBeInViewport({ ratio: 1 })
+    await expect
+      .poll(async () => {
+        const controls = await toolbar.boundingBox()
+        const form = await page
+          .locator("form")
+          .filter({ has: input })
+          .boundingBox()
+        return (
+          !!controls &&
+          !!form &&
+          (form.y + form.height <= controls.y ||
+            form.y >= controls.y + controls.height)
+        )
+      })
+      .toBe(true)
+    await input.press("Escape")
+    await expect(editor(page)).toBeFocused()
+  })
   test(`${library}: image dialog, editing, removal, and focus`, async ({
     page,
   }) => {
     await start(page, library)
     await page.route("https://example.com/image.png", (route) =>
       route.fulfill({
-        contentType: "image/png",
-        body: Buffer.from(
-          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3ioAAAAASUVORK5CYII=",
-          "base64",
-        ),
+        contentType: "image/svg+xml",
+        body: '<svg width="48" height="32" xmlns="http://www.w3.org/2000/svg"/>',
       }),
     )
     await page.getByRole("button", { name: "Add image", exact: true }).click()
@@ -94,6 +135,10 @@ for (const library of libraries) {
     await page.getByLabel("Caption (optional)").fill("Original caption")
     await page.getByRole("button", { name: "Save", exact: true }).click()
     await expect(output(page)).toContainText('"_type": "image"')
+    await expect(
+      editor(page).getByRole("img", { name: "Example" }),
+    ).toBeVisible()
+    await expect(page.getByRole("dialog", { name: "Add image" })).toHaveCount(0)
     await expect(editor(page)).toBeFocused()
     await editor(page).locator("figure").click()
     await page.getByRole("button", { name: "Edit image", exact: true }).click()
@@ -113,19 +158,22 @@ for (const library of libraries) {
 }
 test("switching resets content, history, and overlays", async ({ page }) => {
   await start(page, "Base UI")
-  await editor(page).fill("Discard this")
+  await replaceText(page, "Discard this")
   await selectAll(page)
   await page.getByRole("button", { name: "Add link", exact: true }).click()
   await page.getByRole("button", { name: "Radix", exact: true }).click()
-  await expect(output(page)).toHaveText("[]")
-  await expect(editor(page)).toHaveText("Start writing...")
+  await expect(output(page)).toContainText("A weekend in Kyoto")
+  await expect(output(page)).not.toContainText("Discard this")
+  await expect(editor(page)).toContainText("A weekend in Kyoto")
   await expect(page.getByLabel("URL", { exact: true })).not.toBeVisible()
   await page.getByRole("button", { name: "Undo", exact: true }).click()
-  await expect(output(page)).toHaveText("[]")
+  await expect(output(page)).toContainText("A weekend in Kyoto")
+  await expect(output(page)).not.toContainText("Discard this")
   await page.getByRole("button", { name: "React Aria", exact: true }).click()
   await page.getByRole("button", { name: "Base UI", exact: true }).click()
   await expect(editor(page)).toBeVisible()
-  await expect(output(page)).toHaveText("[]")
+  await expect(output(page)).toContainText("A weekend in Kyoto")
+  await expect(output(page)).not.toContainText("Discard this")
   await expect(page.locator("code").first()).toContainText(
     "document-editor-base.json",
   )
@@ -136,7 +184,7 @@ for (const library of libraries) {
     page,
   }) => {
     await start(page, library)
-    await editor(page).fill("Keyboard text")
+    await replaceText(page, "Keyboard text")
     await selectAll(page)
     const italic = page.getByRole("button", { name: "Italic", exact: true })
     await italic.focus()
@@ -172,15 +220,16 @@ test("switching also removes an image dialog", async ({ page }) => {
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Radix", exact: true }).click()
   await expect(page.getByRole("dialog")).not.toBeVisible()
-  await expect(output(page)).toHaveText("[]")
+  await expect(output(page)).toContainText("A weekend in Kyoto")
+  await expect(output(page)).not.toContainText("Discard this")
 })
 
-for (const library of ["Base UI", "React Aria"]) {
+for (const library of libraries) {
   test(`${library}: Tab into the toolbar, arrow to Bold, and resume typing`, async ({
     page,
   }) => {
     await start(page, library)
-    await editor(page).fill("Hello world")
+    await replaceText(page, "Hello world")
     await selectAll(page)
     await expect
       .poll(() => page.evaluate(() => window.getSelection()?.toString()))
@@ -197,8 +246,16 @@ for (const library of ["Base UI", "React Aria"]) {
     const arrow = library === "Base UI" ? "ArrowLeft" : "ArrowRight"
     const controlCount = await toolbar.locator("button").count()
     for (let step = 0; step < controlCount; step++) {
-      await page.keyboard.press(arrow)
       if (await bold.and(toolbar.locator(":focus")).count()) break
+      // Radix schedules the next focus target after the key event.
+      const previous = await toolbar.locator(":focus").elementHandle()
+      await page.keyboard.press(arrow)
+      await page.waitForFunction(
+        (element) => document.activeElement !== element,
+        previous,
+        { timeout: 1500 },
+      )
+      await previous?.dispose()
     }
     await expect(bold).toBeFocused()
     await page.keyboard.press("Space")

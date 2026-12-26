@@ -4,9 +4,15 @@ build/
 coverage/
 node_modules/
 components/ui/
+components/preview-ui/
+registry/generated/
+public/r/
 pnpm-lock.yaml
 next-env.d.ts
 *.tsbuildinfo
 .agents/
 codex/
 knowledge/
+
+# Produced and verified by scripts/registry.mjs
+/registry.json

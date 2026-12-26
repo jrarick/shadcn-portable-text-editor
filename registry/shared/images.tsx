@@ -31,17 +31,11 @@ import {
   type ReactNode,
 } from "react"
 import { isEditorInteraction, type Dismissal } from "./dismissal"
-export type ImageValue = { src: string; alt: string; caption: string }
+import type { ImageValue } from "./schema"
+import { readImage } from "./image-renderer"
+export type { ImageValue } from "./schema"
 type ImageTarget = ImageValue & { at: BlockPath; key: string }
 export type ImageSession = { selection: EditorSelection; target?: ImageTarget }
-
-function readImage(value: Record<string, unknown>): ImageValue {
-  return {
-    src: typeof value.src === "string" ? value.src : "",
-    alt: typeof value.alt === "string" ? value.alt : "",
-    caption: typeof value.caption === "string" ? value.caption : "",
-  }
-}
 
 export function useImageController() {
   const editor = useEditor()
@@ -216,6 +210,6 @@ export function PortableTextImageProvider({
 export function useImages() {
   const images = useContext(ImageContext)
   if (!images)
-    throw new Error("Image controls must be inside PortableTextEditor.")
+    throw new Error("Image controls must be inside PortableTextImageProvider.")
   return images
 }

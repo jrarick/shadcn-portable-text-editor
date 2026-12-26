@@ -1,22 +1,14 @@
-import { z } from "zod"
-const linkDestinationSchema = z
-  .string()
-  .trim()
-  .regex(/^https?:\/\//i)
-  .regex(/^[^\s\u0000-\u001f\u007f\\]+$/u)
-  .pipe(z.url({ protocol: /^https?$/ }))
-  // Run this only after URL parsing succeeds, so malformed input never throws.
-  .pipe(
-    z.string().refine((href) => {
-      const url = new URL(href)
-      return !url.username && !url.password
-    }),
-  )
-
-/** Returns the trimmed HTTP/HTTPS destination, or null if validation fails. */
+/** Only allow absolute web URLs without credentials, whitespace or control characters. */
 export function validateLinkDestination(input: string): string | null {
-  const result = linkDestinationSchema.safeParse(input)
-  return result.success ? result.data : null
+  const href = input.trim()
+  if (!/^https?:\/\/[^/]/i.test(href) || /[\s\\\p{Cc}]/u.test(href)) return null
+
+  try {
+    const url = new URL(href)
+    return url.hostname && !url.username && !url.password ? href : null
+  } catch {
+    return null
+  }
 }
 
 export const validateImageSource = validateLinkDestination

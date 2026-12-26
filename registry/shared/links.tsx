@@ -35,7 +35,16 @@ export type LinkTarget = {
 type LinkSession = {
   selection: NonNullable<EditorSelection>
   selectionKey: string
+  anchor: HTMLElement | null
   target?: LinkTarget
+}
+
+function linkAnchor(button: HTMLButtonElement | null) {
+  const toolbar = button?.closest<HTMLElement>('[role="toolbar"]')
+  // Leave every row accessible when the link form flips above a wrapped toolbar.
+  if (button && toolbar && toolbar.offsetHeight >= 2 * button.offsetHeight)
+    return toolbar
+  return button
 }
 
 export function useLinkController() {
@@ -104,7 +113,12 @@ export function useLinkController() {
 
   function startEdit() {
     if (!selection) return
-    setSession({ selection, selectionKey, target })
+    setSession({
+      selection,
+      selectionKey,
+      target,
+      anchor: target ? null : linkAnchor(buttonElement),
+    })
     setDismissed(null)
     if (!target) button.send({ type: "open dialog" })
   }
@@ -175,9 +189,8 @@ export function useLinkController() {
     open: !!currentSession || preview,
     disabled: button.snapshot.matches("disabled") || (!target && !text),
     anchor:
-      currentSession && !currentSession.target
-        ? buttonElement
-        : () => popover.snapshot.context.elementRef.current,
+      currentSession?.anchor ??
+      (() => popover.snapshot.context.elementRef.current),
     startEdit,
     close,
     dismiss,
@@ -204,6 +217,6 @@ export function PortableTextLinkProvider({
 export function useLinks() {
   const links = useContext(LinkContext)
   if (!links)
-    throw new Error("Link controls must be inside PortableTextEditor.")
+    throw new Error("Link controls must be inside PortableTextLinkProvider.")
   return links
 }

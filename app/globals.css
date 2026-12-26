@@ -134,3 +134,68 @@
     @apply font-sans;
   }
 }
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  a:focus-visible,
+  [tabindex="0"]:focus-visible:not([contenteditable]) {
+    @apply rounded-sm outline-2 outline-offset-4 outline-foreground;
+  }
+}
+
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10;
+  }
+  .footer-link {
+    @apply font-medium underline underline-offset-4 hover:text-foreground;
+  }
+}
+
+@layer components {
+  .article-section > p,
+  .article-section > ul {
+    @apply leading-7 text-pretty;
+  }
+  .article-section > ul {
+    @apply flex list-disc flex-col gap-2 pl-5 marker:text-muted-foreground;
+  }
+  .article-section > h3 {
+    @apply mt-1 text-lg font-semibold tracking-tight;
+  }
+  .article-section > p a,
+  .article-section > ul a,
+  .docs-copy a {
+    @apply font-medium underline decoration-muted-foreground/60 underline-offset-4 hover:decoration-current;
+  }
+  .article-section > p code,
+  .article-section > ul code,
+  .docs-copy code {
+    @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.875em] font-medium wrap-anywhere;
+  }
+}
+
+:where(
+  a,
+  button,
+  input,
+  summary,
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"]
+):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

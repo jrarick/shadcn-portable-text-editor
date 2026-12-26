@@ -2,9 +2,9 @@
 import { useState } from "react"
 import { ImageIcon } from "lucide-react"
 import type { BlockObjectRenderProps } from "@portabletext/editor"
-import type { ImageValue } from "./images"
+import type { ImageValue } from "./schema"
 import { validateImageSource } from "./validation"
-function readImage(value: Record<string, unknown>): ImageValue {
+export function readImage(value: Record<string, unknown>): ImageValue {
   return {
     src: typeof value.src === "string" ? value.src : "",
     alt: typeof value.alt === "string" ? value.alt : "",
@@ -47,17 +47,16 @@ export function ImageDisplay({
         </div>
       )}
       {valid && status !== "error" && (
-        // Arbitrary hosted URLs load directly; no Next.js image proxy is needed.
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={valid}
           alt={alt}
           className={
             preview
               ? "block max-h-48 w-full object-contain"
-              : "block h-auto w-full"
+              : "block h-auto max-h-[60dvh] w-full object-contain"
           }
           hidden={status !== "loaded"}
+          referrerPolicy="no-referrer"
           draggable={false}
           onLoad={() => setStatus("loaded")}
           onError={() => setStatus("error")}

@@ -42,5 +42,6 @@ next-env.d.ts
 
 # Generated registry payloads and browser test artifacts
 /public/r/
+/registry/generated/
 /playwright-report/
 /test-results/

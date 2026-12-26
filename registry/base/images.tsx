@@ -1,10 +1,16 @@
 "use client"
 import { Toolbar } from "@base-ui/react/toolbar"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { useId, useState } from "react"
+import { useState } from "react"
+import { useUrlField } from "../shared/url-field"
 import { baseDismissal } from "./overlays"
 import { ImageIcon } from "lucide-react"
-import { useImages, type ImageSession, type ImageValue } from "../shared/images"
+import {
+  PortableTextImageProvider,
+  useImages,
+  type ImageSession,
+  type ImageValue,
+} from "../shared/images"
 import { ImageDisplay } from "../shared/image-renderer"
 import { validateImageSource } from "../shared/validation"
 import { Button } from "@/components/preview-ui/base/button"
@@ -55,73 +61,52 @@ function ImageForm({
   onSave: (value: ImageValue) => void
   onCancel: () => void
 }) {
-  const id = useId()
-  const [draft, setDraft] = useState<ImageValue>(
-    session.target ?? { src: "", alt: "", caption: "" },
-  )
+  const [alt, setAlt] = useState(session.target?.alt ?? "")
+  const [caption, setCaption] = useState(session.target?.caption ?? "")
   const [preview, setPreview] = useState(session.target?.src ?? "")
-  const [error, setError] = useState(false)
+  const { id, field, error, submit } = useUrlField(
+    session.target?.src ?? "",
+    (src) => onSave({ src, alt: alt.trim(), caption: caption.trim() }),
+  )
   return (
-    <form
-      className="flex flex-col gap-4"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        const src = validateImageSource(draft.src)
-        if (!src) {
-          setError(true)
-          return
-        }
-        onSave({ src, alt: draft.alt.trim(), caption: draft.caption.trim() })
-      }}
-    >
+    <form className="flex flex-col gap-4" noValidate onSubmit={submit}>
       <DialogHeader>
         <DialogTitle>{session.target ? "Edit image" : "Add image"}</DialogTitle>
         <DialogDescription>Embed a hosted image by URL.</DialogDescription>
       </DialogHeader>
       <FieldGroup>
         <Field data-invalid={error || undefined}>
-          <FieldLabel htmlFor={`${id}-src`}>Image URL</FieldLabel>
+          <FieldLabel htmlFor={field.id}>Image URL</FieldLabel>
           <Input
-            id={`${id}-src`}
-            autoFocus
-            value={draft.src}
+            {...field}
             placeholder="https://example.com/image.jpg"
-            aria-invalid={error}
-            aria-describedby={error ? `${id}-error` : undefined}
-            onChange={(event) => {
-              setDraft({ ...draft, src: event.target.value })
-              setError(false)
-            }}
-            onBlur={() => setPreview(validateImageSource(draft.src) ?? "")}
+            onBlur={() => setPreview(validateImageSource(field.value) ?? "")}
           />
           {error && (
-            <FieldError id={`${id}-error`}>Enter a valid URL</FieldError>
+            <FieldError id={`${id}-error`}>
+              Enter a valid URL starting with http:// or https://.
+            </FieldError>
           )}
         </Field>
         <Field>
           <FieldLabel htmlFor={`${id}-alt`}>Alt text (optional)</FieldLabel>
           <Input
             id={`${id}-alt`}
-            value={draft.alt}
+            value={alt}
             placeholder="Describe the image"
-            onChange={(event) =>
-              setDraft({ ...draft, alt: event.target.value })
-            }
+            onChange={(event) => setAlt(event.target.value)}
           />
         </Field>
         <Field>
           <FieldLabel htmlFor={`${id}-caption`}>Caption (optional)</FieldLabel>
           <Input
             id={`${id}-caption`}
-            value={draft.caption}
-            onChange={(event) =>
-              setDraft({ ...draft, caption: event.target.value })
-            }
+            value={caption}
+            onChange={(event) => setCaption(event.target.value)}
           />
         </Field>
       </FieldGroup>
-      <ImageDisplay key={preview} src={preview} alt={draft.alt} preview />
+      <ImageDisplay key={preview} src={preview} alt={alt} preview />
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel
@@ -205,5 +190,14 @@ export function PortableTextImagePopover() {
         </PopoverPrimitive.Portal>
       </Popover>
     </>
+  )
+}
+
+export function PortableTextImage() {
+  return (
+    <PortableTextImageProvider>
+      <PortableTextImageButton />
+      <PortableTextImagePopover />
+    </PortableTextImageProvider>
   )
 }

@@ -1,9 +1,9 @@
 "use client"
 
 import { Dialog as AriaDialog } from "react-aria-components"
-import { useEffect, useRef, type ReactNode } from "react"
+import { useLayoutEffect, useRef, type ReactNode } from "react"
 import { Popover } from "@/components/preview-ui/aria/popover"
-import { Dialog } from "@/components/preview-ui/aria/dialog"
+
 import type { Dismissal } from "../shared/dismissal"
 
 type Anchor = Element | null | (() => Element | null)
@@ -24,9 +24,15 @@ export function AnchoredPopover({
     current: typeof anchor === "function" ? anchor() : anchor,
   }
   const contentRef = useRef<HTMLElement>(null)
-  const dismissal = useRef<Dismissal>({ reason: "outside-pointer" })
-  useEffect(() => {
+  const dismissal = useRef<Dismissal | null>(null)
+  useLayoutEffect(() => {
     if (!open) return
+    dismissal.current = null
+    // React Aria also requests a close on ancestor scroll. Only forward
+    // dismissals caused by a pointer, Escape or an actual focus change.
+    const scroll = () => {
+      dismissal.current = null
+    }
     const pointer = (event: PointerEvent) => {
       dismissal.current = { reason: "outside-pointer", target: event.target }
     }
@@ -35,15 +41,17 @@ export function AnchoredPopover({
         dismissal.current = { reason: "escape", target: event.target }
     }
     const focus = (event: FocusEvent) => {
-      dismissal.current = { reason: "focus-leave", target: event.target }
+      dismissal.current = { reason: "focus-leave", target: event.relatedTarget }
     }
+    window.addEventListener("scroll", scroll, true)
     document.addEventListener("pointerdown", pointer, true)
     document.addEventListener("keydown", keyboard, true)
-    document.addEventListener("focusin", focus, true)
+    document.addEventListener("focusout", focus, true)
     return () => {
+      window.removeEventListener("scroll", scroll, true)
       document.removeEventListener("pointerdown", pointer, true)
       document.removeEventListener("keydown", keyboard, true)
-      document.removeEventListener("focusin", focus, true)
+      document.removeEventListener("focusout", focus, true)
     }
   }, [open])
   return (
@@ -58,66 +66,37 @@ export function AnchoredPopover({
       offset={8}
       className="w-80 max-w-[calc(100vw-2rem)] p-3"
       onOpenChange={(value) => {
-        if (!value) {
-          const { reason, target } = dismissal.current
-          if (
-            reason !== "escape" &&
-            target instanceof Node &&
-            contentRef.current?.contains(target)
-          )
-            return
-          onDismiss(dismissal.current)
-        }
+        const event = dismissal.current
+        if (value || !event) return
+        if (
+          event.reason !== "escape" &&
+          event.target instanceof Node &&
+          contentRef.current?.contains(event.target)
+        )
+          return
+        onDismiss(event)
       }}
     >
-      <AriaDialog
-        ref={contentRef}
-        aria-label={editing ? "Edit link" : "Editor options"}
-        className="flex flex-col gap-3 outline-none"
-      >
-        {children}
-      </AriaDialog>
+      {editing ? (
+        <AriaDialog
+          ref={contentRef}
+          aria-label="Edit link"
+          className="flex flex-col gap-3 outline-none"
+        >
+          {children}
+        </AriaDialog>
+      ) : (
+        // A passive preview must leave the caret in the editor. A dialog
+        // automatically focuses its first action after the enter animation.
+        <section
+          ref={contentRef}
+          role="group"
+          aria-label="Editor options"
+          className="flex flex-col gap-3"
+        >
+          {children}
+        </section>
+      )}
     </Popover>
-  )
-}
-
-export function ImageDialog({
-  open,
-  onClose,
-  afterClose,
-  editorElement,
-  children,
-}: {
-  open: boolean
-  onClose: () => void
-  afterClose: () => void
-  editorElement: () => Element | undefined
-  children: ReactNode
-}) {
-  const previous = useRef(open)
-  useEffect(() => {
-    if (previous.current && !open) {
-      const frame = requestAnimationFrame(() => {
-        afterClose()
-        ;(() => {
-          const element = editorElement()
-          if (element instanceof HTMLElement) element.focus()
-        })()
-      })
-      previous.current = open
-      return () => cancelAnimationFrame(frame)
-    }
-    previous.current = open
-  }, [open, afterClose, editorElement])
-  return (
-    <Dialog
-      isOpen={open}
-      onOpenChange={(value) => {
-        if (!value) onClose()
-      }}
-      className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
-    >
-      {children}
-    </Dialog>
   )
 }
